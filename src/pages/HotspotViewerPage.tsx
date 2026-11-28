@@ -14,7 +14,7 @@ import AnnotationToolbar from '../features/annotations/components/AnnotationTool
 import ExcludedAreaHatching from '../features/annotations/components/ExcludedAreaHatching';
 import SelectedAnnotationCard from '../features/annotations/components/SelectedAnnotationCard';
 import { useCellTypes, useCellTypeTool } from '../features/annotations/hooks/useCellTypes';
-import { useAnnotations, useModelCellsRefresh } from '../features/annotations/hooks/useAnnotations';
+import { useModelCellsRefresh } from '../features/annotations/hooks/useAnnotations';
 import {
   authorLayer,
   EXCLUDED_LAYER,
@@ -101,10 +101,8 @@ function HotspotWorkspace({ hotspot, cellTypes }: HotspotWorkspaceProps) {
   const mode = readOnly ? 'navigate' : toolMode;
   const { data: folders } = useHotspotFolders();
   const owner: AnnotationOwner = { type: 'hotspots', id: hotspot.id };
-
-  const { data: annotations } = useAnnotations(owner);
   const loadingModelCells = useModelCellsRefresh(owner, hotspot.segmentation_status);
-  const { activeCellTypeId, colorMap, selectCellType } = useCellTypeTool(cellTypes, annotations);
+  const { activeCellTypeId, colorMap, selectCellType } = useCellTypeTool(cellTypes);
 
   // Memoized: a new array here would restyle every shape on the image, on every change to any annotation.
   const classes: AnnotationClass[] = useMemo(

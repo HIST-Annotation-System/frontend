@@ -1,6 +1,6 @@
 import axios, { AxiosError, type AxiosAdapter, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, apiUrl, httpClient } from './httpClient';
+import { ApiError, apiUrl, httpClient, onSessionExpired } from './httpClient';
 
 type Reply = { status: number; data?: unknown };
 
@@ -85,11 +85,65 @@ describe('session refresh', () => {
     expect(refresh).not.toHaveBeenCalled();
   });
 
-  it('gives up when the refresh fails', async () => {
-    vi.spyOn(axios, 'post').mockRejectedValue(new Error('refresh token expired'));
+  it('gives up without ending the session when the refresh fails for another reason', async () => {
+    vi.spyOn(axios, 'post').mockRejectedValue(new Error('network down'));
+    const expired = vi.fn();
+    const unsubscribe = onSessionExpired(expired);
     const calls = serve({ '/me': { status: 401 } });
-    await expect(httpClient.get('/me')).rejects.toMatchObject({ message: 'refresh token expired' });
+    await expect(httpClient.get('/me')).rejects.toMatchObject({ message: 'network down' });
     expect(calls).toEqual(['/me']);
+    expect(expired).not.toHaveBeenCalled();
+    unsubscribe();
+  });
+
+  const refused = () => {
+    const response = { status: 401, statusText: '401', headers: {}, config: {} as InternalAxiosRequestConfig, data: {} };
+    return new AxiosError('Request failed with status code 401', 'ERR_BAD_REQUEST', undefined, null, response);
+  };
+
+  it('ends the session when the refresh token is refused and the request is still refused', async () => {
+    vi.spyOn(axios, 'post').mockRejectedValue(refused());
+    const expired = vi.fn();
+    const unsubscribe = onSessionExpired(expired);
+    const calls = serve({ '/me': { status: 401, data: { detail: 'Not authenticated' } } });
+    const error = await httpClient.get('/me').catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 401 });
+    expect(calls).toEqual(['/me', '/me']);
+    expect(expired).toHaveBeenCalledTimes(1);
+    unsubscribe();
+  });
+
+  it('keeps the session when another tab rotated the cookie first', async () => {
+    vi.spyOn(axios, 'post').mockRejectedValue(refused());
+    const expired = vi.fn();
+    const unsubscribe = onSessionExpired(expired);
+    serve({ '/me': [{ status: 401 }, { status: 200, data: { id: 1 } }] });
+    expect((await httpClient.get('/me')).data).toEqual({ id: 1 });
+    expect(expired).not.toHaveBeenCalled();
+    unsubscribe();
+  });
+
+  it('fails the waiting requests with an ApiError when the session is over', async () => {
+    let refuse!: () => void;
+    vi.spyOn(axios, 'post').mockImplementation(() => new Promise((_, reject) => (refuse = () => reject(refused()))));
+    serve({ '/a': { status: 401 }, '/b': { status: 401 } });
+    const a = httpClient.get('/a').catch((e: unknown) => e);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const b = httpClient.get('/b').catch((e: unknown) => e);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    refuse();
+    for (const error of await Promise.all([a, b])) {
+      expect(error).toBeInstanceOf(ApiError);
+      expect(error).toMatchObject({ status: 401 });
+    }
+  });
+
+  it('does not refresh for a refused logout', async () => {
+    const refresh = vi.spyOn(axios, 'post');
+    serve({ '/auth/logout': { status: 401 } });
+    await expect(httpClient.post('/auth/logout')).rejects.toMatchObject({ status: 401 });
+    expect(refresh).not.toHaveBeenCalled();
   });
 
   it('does not loop when the repeated request is refused again', async () => {
