@@ -13,7 +13,7 @@ import {
   listLayers,
   shownLayer,
 } from './annotationLayers';
-import { FALLBACK_CELL_TYPE_COLOR, assignCellTypeColors } from './cellTypeColors';
+import { cellTypeColorMap } from './cellTypeColors';
 import { findCellTypeByName, normalizeCellTypeName } from './cellTypeNames';
 
 const annotation = (id: string, extra: Partial<Annotation> = {}): Annotation => ({
@@ -85,26 +85,34 @@ describe('annotation layers', () => {
 });
 
 describe('cell type colours', () => {
-  it('assigns palette colours in order of first use and keeps existing ones', () => {
-    const first = assignCellTypeColors(new Map(), [5, 2, 5]);
-    expect([...first.keys()]).toEqual([5, 2]);
-    const second = assignCellTypeColors(first, [2, 9]);
-    expect(second.get(5)).toBe(first.get(5));
-    expect(second.get(2)).toBe(first.get(2));
-    expect(new Set(second.values()).size).toBe(3);
+  const types: CellType[] = [
+    { id: 1, name: 'Tumor' },
+    { id: 2, name: 'Lymphocyte' },
+    { id: 3, name: 'Stroma' },
+    { id: 4, name: 'Unclassified' },
+  ];
+
+  it('gives each type the same colour every time, whatever the list order', () => {
+    const first = cellTypeColorMap(types);
+    const second = cellTypeColorMap([...types].reverse());
+    expect([...second.entries()].sort()).toEqual([...first.entries()].sort());
   });
 
-  it('wraps around the palette', () => {
-    const ids = Array.from({ length: 11 }, (_, index) => index);
-    const colours = assignCellTypeColors(new Map(), ids);
-    expect(colours.get(10)).toBe(colours.get(0));
-    expect(colours.get(9)).toBe(FALLBACK_CELL_TYPE_COLOR);
+  it('gives every type its own colour while the palette lasts', () => {
+    const many = Array.from({ length: 10 }, (_, index) => ({ id: index, name: `Type ${index}` }));
+    expect(new Set(cellTypeColorMap(many).values()).size).toBe(10);
   });
 
-  it('does not change the map it was given', () => {
-    const existing = new Map([[1, '#000']]);
-    assignCellTypeColors(existing, [2]);
-    expect(existing.size).toBe(1);
+  it('keeps existing colours when a new type is added', () => {
+    const before = cellTypeColorMap(types);
+    const after = cellTypeColorMap([...types, { id: 5, name: 'Macrophage' }]);
+    for (const type of types) expect(after.get(type.id)).toBe(before.get(type.id));
+    expect(after.has(5)).toBe(true);
+  });
+
+  it('still colours every type past the palette size', () => {
+    const many = Array.from({ length: 15 }, (_, index) => ({ id: index, name: `Type ${index}` }));
+    expect(cellTypeColorMap(many).size).toBe(15);
   });
 });
 

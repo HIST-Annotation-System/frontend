@@ -1,4 +1,4 @@
-import axios, { isAxiosError } from 'axios';
+import axios, { isAxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 import type { ApiErrorBody } from '../types/api';
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1';
@@ -51,66 +51,81 @@ const toApiError = async (error: unknown): Promise<ApiError> => {
 
 export const httpClient = axios.create({ baseURL: API_URL, withCredentials: true });
 
-// Prevent infinite loops if /refresh itself fails
-let isRefreshing = false;
-let failedQueue: Array<{ resolve: (value?: unknown) => void; reject: (reason?: any) => void }> = [];
+type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 
-const processQueue = (error: any, token: string | null = null) => {
-  failedQueue.forEach((prom) => {
-    if (error) {
-      prom.reject(error);
-    } else {
-      prom.resolve(token);
+const sessionExpiredListeners = new Set<() => void>();
+
+/** Calls `listener` when the session is over (the refresh token was refused); returns the unsubscribe function. */
+export const onSessionExpired = (listener: () => void): (() => void) => {
+  sessionExpiredListeners.add(listener);
+  return () => sessionExpiredListeners.delete(listener);
+};
+
+const notifySessionExpired = () => sessionExpiredListeners.forEach((listener) => listener());
+
+// One refresh at a time: requests refused while it runs wait for it (true: repeat them, false: the session is over).
+let refreshing: Promise<boolean> | null = null;
+
+const isAuthEndpoint = (url: string | undefined) =>
+  !!url && ['/auth/login', '/auth/refresh', '/auth/logout'].some((path) => url.includes(path));
+
+// A repeated request comes back through this interceptor, so its error is already an ApiError.
+const isUnauthorized = (error: unknown) =>
+  (isAxiosError(error) && error.response?.status === 401) || (error instanceof ApiError && error.status === 401);
+
+/**
+ * Rotates the session. A refused refresh does not always mean the session is over: another tab may have rotated the
+ * same cookie a moment earlier, and then the shared cookies already hold a fresh session. So `request` is repeated once
+ * before giving up; only a repeated 401 ends the session.
+ */
+const refreshSession = async (request: RetriableConfig): Promise<{ alive: boolean; response?: AxiosResponse }> => {
+  try {
+    await axios.post(`${API_URL}/auth/refresh`, {}, { withCredentials: true });
+    return { alive: true };
+  } catch (refreshError) {
+    if (!isUnauthorized(refreshError)) throw refreshError;
+    try {
+      return { alive: true, response: await httpClient(request) };
+    } catch (retryError) {
+      if (isUnauthorized(retryError)) return { alive: false };
+      throw retryError;
     }
-  });
-  failedQueue = [];
+  }
 };
 
 httpClient.interceptors.response.use(
   (response) => response,
   async (error: unknown) => {
-    const originalRequest = isAxiosError(error) ? error.config : null;
-    
-    // Check if it's a 401, we have an original request, and we haven't already retried this request
-    if (
-      isAxiosError(error) && 
-      error.response?.status === 401 && 
-      originalRequest && 
-      !originalRequest.url?.includes('/auth/login') && 
-      !originalRequest.url?.includes('/auth/refresh') && 
-      !(originalRequest as any)._retry
-    ) {
-      if (isRefreshing) {
-        try {
-          // Wait for the refresh token call to finish before retrying
-          await new Promise((resolve, reject) => {
-            failedQueue.push({ resolve, reject });
-          });
-          return await httpClient(originalRequest);
-        } catch (err) {
-          return Promise.reject(err);
-        }
-      }
-
-      (originalRequest as any)._retry = true;
-      isRefreshing = true;
-
-      try {
-        // Assume we have a refresh_token cookie, ask backend to rotate it
-        await axios.post(`${API_URL}/auth/refresh`, {}, { withCredentials: true });
-        isRefreshing = false;
-        processQueue(null);
-        return await httpClient(originalRequest);
-      } catch (err) {
-        isRefreshing = false;
-        processQueue(err, null);
-        // If refresh fails, we should probably redirect to login or clear state.
-        // For now, just reject. The AuthContext will handle it.
-        return Promise.reject(await toApiError(err));
-      }
+    const request = isAxiosError(error) ? (error.config as RetriableConfig | undefined) : undefined;
+    if (!isUnauthorized(error) || !request || request._retry || isAuthEndpoint(request.url)) {
+      throw await toApiError(error);
     }
-    
-    return Promise.reject(await toApiError(error));
+    request._retry = true;
+
+    if (refreshing) {
+      if (!(await refreshing)) throw await toApiError(error);
+      return httpClient(request);
+    }
+
+    let outcome: { alive: boolean; response?: AxiosResponse };
+    const done = refreshSession(request);
+    // Never rejects: a refresh that failed for another reason (network) lets the waiting requests fail on their own.
+    refreshing = done.then(
+      (result) => result.alive,
+      () => false,
+    );
+    try {
+      outcome = await done;
+    } catch (refreshError) {
+      throw await toApiError(refreshError);
+    } finally {
+      refreshing = null;
+    }
+    if (!outcome.alive) {
+      notifySessionExpired();
+      throw await toApiError(error);
+    }
+    return outcome.response ?? httpClient(request);
   },
 );
 

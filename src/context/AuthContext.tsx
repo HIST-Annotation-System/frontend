@@ -1,13 +1,15 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { usersApi } from '../services/usersApi';
 import { authApi } from '../services/authApi';
 import type { AccountResponse } from '../types/user';
 import type { LoginRequest, ProfileSetup } from '../types/auth';
-import { ApiError } from '../services/httpClient';
+import { ApiError, onSessionExpired } from '../services/httpClient';
 import { PASSWORD_TOO_SHORT } from '../utils/passwords';
 
 const INVALID_CREDENTIALS = 'Nieprawidłowa nazwa użytkownika lub hasło.';
+const TOO_MANY_ATTEMPTS = 'Zbyt wiele nieudanych prób logowania. Spróbuj ponownie za kilka minut.';
+const AUTH_ME_KEY = ['auth', 'me'] as const;
 
 interface AuthContextType {
   user: AccountResponse | null;
@@ -27,7 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
 
   const { data: user, isLoading, refetch } = useQuery({
-    queryKey: ['auth', 'me'],
+    queryKey: AUTH_ME_KEY,
     queryFn: async () => {
       try {
         return await usersApi.getMe();
@@ -42,6 +44,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     staleTime: Infinity, // Keep user data fresh until explicitly invalidated
   });
 
+  /** Signed out: forgets the user and everything loaded for them, so the next user to sign in here sees none of it. */
+  const signOutLocally = useCallback(() => {
+    queryClient.setQueryData(AUTH_ME_KEY, null);
+    queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== AUTH_ME_KEY[0] });
+  }, [queryClient]);
+
+  // The refresh token was refused (expired, revoked, or the password changed): back to the login page.
+  useEffect(() => onSessionExpired(signOutLocally), [signOutLocally]);
+
   const login = async (data: LoginRequest) => {
     try {
       setError(null);
@@ -49,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await refetch();
     } catch (err) {
       if (err instanceof ApiError) {
-        setError(err.status === 401 ? INVALID_CREDENTIALS : err.message);
+        setError(err.status === 401 ? INVALID_CREDENTIALS : err.status === 429 ? TOO_MANY_ATTEMPTS : err.message);
       }
       throw err;
     }
@@ -75,7 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       console.error('Logout error', err);
     } finally {
-      queryClient.setQueryData(['auth', 'me'], null);
+      signOutLocally();
     }
   };
 
