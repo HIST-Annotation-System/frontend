@@ -4,7 +4,11 @@ import type { AgreementMetric, ChangeKind, ReannotationSummary } from '../../../
 /** Annotators who have to confirm before the figures are worked out (the server's `MIN_CONFIRMED`). */
 export const MIN_CONFIRMED = 3;
 
-export const METRIC_LABELS: Record<AgreementMetric, string> = { kappa: 'κ Fleissa', iou: 'IoU' };
+export const METRIC_LABELS: Record<AgreementMetric, string> = {
+  kappa: 'κ Fleissa',
+  ac1: 'AC1 Gweta',
+  iou: 'Jaccard (IoU)',
+};
 
 export const CHANGE_LABELS: Record<ChangeKind, string> = {
   unchanged: 'bez zmian',
@@ -29,8 +33,8 @@ export const confirmedLabel = (count: number): string =>
 export const formatFigure = (value: number | null | undefined): string => (value == null ? '—' : value.toFixed(2));
 
 /** The figure the threshold applies to; null while too few annotators have confirmed. */
-export const gatingValue = ({ metric, kappa, iou }: ReannotationSummary): number | null =>
-  metric === 'iou' ? iou : kappa;
+export const gatingValue = (summary: ReannotationSummary): number | null =>
+  summary.metric === null ? null : summary[summary.metric];
 
 /** "κ Fleissa 0.52 / 0.60": the gating figure against the threshold, or null until there is one. */
 export function gateLabel(summary: ReannotationSummary): string | null {

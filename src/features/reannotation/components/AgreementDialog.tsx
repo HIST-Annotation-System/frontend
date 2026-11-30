@@ -2,7 +2,7 @@ import Modal from '../../../components/ui/Modal';
 import Spinner from '../../../components/ui/Spinner';
 import ErrorMessage from '../../../components/ui/ErrorMessage';
 import Button from '../../../components/ui/Button';
-import type { AnnotatorFigures } from '../../../types/reannotation';
+import type { AgreementMetric, AnnotatorFigures } from '../../../types/reannotation';
 import { getErrorMessage } from '../../../utils/errors';
 import { useAgreement } from '../hooks/useReannotation';
 import { CHANGE_LABELS, confirmedLabel, formatFigure, gatingValue, METRIC_LABELS } from '../utils/reannotation';
@@ -28,8 +28,9 @@ export default function AgreementDialog({ hotspotId, hotspotName, open, onClose,
   else if (isError) body = <ErrorMessage message={getErrorMessage(error, 'Nie udało się wczytać zgodności.')} />;
   else {
     const gate = gatingValue(data);
-    const figures: { key: 'kappa' | 'iou'; value: number | null }[] = [
+    const figures: { key: AgreementMetric; value: number | null }[] = [
       { key: 'kappa', value: data.kappa },
+      { key: 'ac1', value: data.ac1 },
       { key: 'iou', value: data.iou },
     ];
     body = (
@@ -82,8 +83,9 @@ export default function AgreementDialog({ hotspotId, hotspotName, open, onClose,
                   <tr>
                     <th>Anotator</th>
                     <th title="Zgodność grupy bez tej osoby">κ bez</th>
-                    <th title="Zgodność grupy bez tej osoby">IoU bez</th>
-                    <th title="Średnie IoU z pozostałymi">IoU z resztą</th>
+                    <th title="Zgodność grupy bez tej osoby">AC1 bez</th>
+                    <th title="Zgodność grupy bez tej osoby">Jaccard bez</th>
+                    <th title="Średni indeks Jaccarda (IoU) z pozostałymi">Jaccard z resztą</th>
                     <th>Zmiany względem modelu</th>
                     {onShowTrace && <th />}
                   </tr>
@@ -93,6 +95,7 @@ export default function AgreementDialog({ hotspotId, hotspotName, open, onClose,
                     <tr key={annotator.account_id}>
                       <td>{nameOf(annotator)}</td>
                       <td className="mono-data">{formatFigure(annotator.kappa_without)}</td>
+                      <td className="mono-data">{formatFigure(annotator.ac1_without)}</td>
                       <td className="mono-data">{formatFigure(annotator.iou_without)}</td>
                       <td className="mono-data">{formatFigure(annotator.iou_with_rest)}</td>
                       <td className="agreement-table__changes">
