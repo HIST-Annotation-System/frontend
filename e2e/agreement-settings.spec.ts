@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { env } from './env';
 import { Api, unique } from './helpers/api';
 
-type Settings = { metric: 'kappa' | 'iou'; threshold: number };
+type Settings = { metric: 'kappa' | 'ac1' | 'iou'; threshold: number };
 
 // The E2E organization's setting is shared by all tests of this file, so they run one after another and each
 // puts the original value back.

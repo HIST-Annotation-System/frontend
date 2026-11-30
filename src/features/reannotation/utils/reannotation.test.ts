@@ -10,6 +10,7 @@ const summary = (changes: Partial<ReannotationSummary> = {}): ReannotationSummar
   metric: null,
   threshold: null,
   kappa: null,
+  ac1: null,
   iou: null,
   ...changes,
 });
@@ -31,9 +32,10 @@ describe('reannotation labels', () => {
   });
 
   it('shows the gating figure against the threshold once there is one', () => {
-    const judged = summary({ metric: 'kappa', threshold: 0.6, kappa: 0.516, iou: 0.9, confirmed_count: 3 });
+    const judged = summary({ metric: 'kappa', threshold: 0.6, kappa: 0.516, ac1: 0.8, iou: 0.9, confirmed_count: 3 });
     expect(gateLabel(judged)).toBe('κ Fleissa 0.52 / 0.60');
-    expect(gateLabel({ ...judged, metric: 'iou' })).toBe('IoU 0.90 / 0.60');
+    expect(gateLabel({ ...judged, metric: 'ac1' })).toBe('AC1 Gweta 0.80 / 0.60');
+    expect(gateLabel({ ...judged, metric: 'iou' })).toBe('Jaccard (IoU) 0.90 / 0.60');
     expect(gatingValue({ ...judged, metric: 'iou' })).toBe(0.9);
     expect(gateLabel(summary())).toBeNull();
   });

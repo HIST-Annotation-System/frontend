@@ -12,7 +12,7 @@ import { getErrorMessage } from '../../utils/errors';
 import { isSystemAdmin } from '../../utils/roles';
 import { AdminSkeleton } from './AdminParts';
 
-const METRICS: AgreementMetric[] = ['kappa', 'iou'];
+const METRICS: AgreementMetric[] = ['kappa', 'ac1', 'iou'];
 
 /** What the annotators of an organization have to agree on, and how much, for a hotspot to count as reannotated. */
 export default function AgreementPage() {

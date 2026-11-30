@@ -2,7 +2,7 @@
 export type ReannotationStatus = 'draft' | 'confirmed';
 
 /** What an organization's threshold applies to. */
-export type AgreementMetric = 'kappa' | 'iou';
+export type AgreementMetric = 'kappa' | 'ac1' | 'iou';
 
 /** Where a hotspot's reannotation stands, as everyone sees it (listed with every hotspot). */
 export interface ReannotationSummary {
@@ -15,7 +15,11 @@ export interface ReannotationSummary {
   /** What the figures were judged against; all null while too few annotators have confirmed. */
   metric: AgreementMetric | null;
   threshold: number | null;
+  /** Fleiss' kappa. */
   kappa: number | null;
+  /** Gwet's AC1. */
+  ac1: number | null;
+  /** Jaccard index (IoU), over the cells whose outline someone changed. */
   iou: number | null;
 }
 
@@ -36,8 +40,10 @@ export interface AnnotatorFigures {
   full_name: string | null;
   /** The group's figures without this annotator. */
   kappa_without: number;
+  /** Null for agreements worked out before AC1 was added. */
+  ac1_without: number | null;
   iou_without: number;
-  /** Their mean IoU with the others. */
+  /** Their mean Jaccard index (IoU) with the others. */
   iou_with_rest: number;
   /** Ids of their own cells; for `removed`, ids of the model's cells. */
   changes: Record<ChangeKind, string[]>;
