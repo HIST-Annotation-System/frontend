@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Check, Eye, EyeOff } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Button from '../../components/ui/Button';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { usersApi } from '../../services/usersApi';
 import type { ProfileUpdate } from '../../types/user';

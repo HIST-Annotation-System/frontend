@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import { PASSWORD_MIN_LENGTH, PASSWORD_TOO_SHORT } from '../../utils/passwords';
 import BrandLogo from '../../components/layout/BrandLogo';
 import AuthAppearance from './AuthAppearance';

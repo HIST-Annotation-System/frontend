@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router';
 import { getHotspotThumbnailUrl } from '../../../services/hotspotsApi';
 import type { Hotspot } from '../../../types/hotspot';
 import type { HotspotMode } from '../utils/hotspotReview';

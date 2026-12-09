@@ -1,6 +1,6 @@
 
-import { Link, useLocation } from 'react-router-dom';
-import { useUpload } from '../../context/UploadProvider';
+import { Link, useLocation } from 'react-router';
+import { useUpload } from '../../context/useUpload';
 import { formatRemainingTime, formatTransferRate } from '../../utils/format';
 import { progressPercent } from '../../features/upload/utils/uploadProgress';
 import { summarizeQueue } from '../../features/upload/utils/uploadQueue';

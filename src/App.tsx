@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactElement } from 'react';
-import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, Navigate } from 'react-router';
 import AppLayout from './components/layout/AppLayout';
 import Spinner from './components/ui/Spinner';
 import HotspotUploadProvider from './context/HotspotUploadProvider';
@@ -9,7 +9,8 @@ import UploadProvider from './context/UploadProvider';
 import NotFound from './pages/NotFound';
 import SlidesPage from './pages/SlidesPage';
 import HotspotsPage from './pages/HotspotsPage';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider } from './context/AuthContext';
+import { useAuth } from './context/useAuth';
 import LoginPage from './pages/auth/LoginPage';
 import FirstLoginPage from './pages/auth/FirstLoginPage';
 import AdminLayout from './pages/admin/AdminLayout';
@@ -78,7 +79,9 @@ function App() {
           {/* Above the router: an upload keeps running (and stays visible) across page navigations. */}
           <UploadProvider>
             <HotspotUploadProvider>
-              <BrowserRouter>
+              {/* No startTransition (v7's default): filters are checkboxes bound to the URL, and a deferred URL update
+                  makes React put a just-clicked checkbox back until the transition commits. */}
+              <BrowserRouter useTransitions={false}>
                 <Routes>
                   <Route path="/login" element={<RequireGuest><LoginPage /></RequireGuest>} />
                   <Route path="/setup" element={<RequireFirstLogin><FirstLoginPage /></RequireFirstLogin>} />

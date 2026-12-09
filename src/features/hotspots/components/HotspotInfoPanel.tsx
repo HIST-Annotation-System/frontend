@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import type { AnnotationOwner } from '../../../types/annotation';
 import type { Hotspot } from '../../../types/hotspot';
 import { formatDateTime, formatDecimal, formatDimensions } from '../../../utils/format';

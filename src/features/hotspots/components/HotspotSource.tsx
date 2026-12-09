@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import type { Hotspot } from '../../../types/hotspot';
 
 /** Where a hotspot came from: its slide (a link while the slide exists), or an uploaded file. */

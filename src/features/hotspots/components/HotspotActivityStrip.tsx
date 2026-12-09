@@ -1,7 +1,7 @@
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import Button from '../../../components/ui/Button';
-import { useHotspotUploadContext } from '../../../context/HotspotUploadProvider';
+import { useHotspotUploadContext } from '../../../context/useHotspotUploadContext';
 import type { HotspotBatch } from '../../../types/hotspot';
 import { useHotspotBatches } from '../hooks/useHotspots';
 import './Hotspots.css';

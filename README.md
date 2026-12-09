@@ -41,7 +41,7 @@ Log in with the backend's `ADMIN_USERNAME` / `ADMIN_PASSWORD` (`admin` / `admin1
 | `npm run dev` | Development server with hot reload |
 | `npm run build` | Strict type check (`tsc -b`) and production build into `dist/` |
 | `npm run preview` | Serves `dist/` locally |
-| `npm run lint` | [Oxlint](https://oxc.rs/docs/guide/usage/linter); fails on more warnings than `--max-warnings` allows, so lower it as warnings get fixed |
+| `npm run lint` | [Oxlint](https://oxc.rs/docs/guide/usage/linter); warnings fail it too |
 | `npm run typecheck` | `tsc` over the app, the Vite config and the E2E suite |
 | `npm test` | Unit tests ([Vitest](https://vitest.dev/)), next to the code as `*.test.ts` |
 | `npm run e2e:db`, `npm run e2e` | End-to-end tests ([Playwright](https://playwright.dev/)) against a throwaway stack; see [`e2e/README.md`](e2e/README.md) |

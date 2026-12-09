@@ -2,7 +2,7 @@ import { X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import Button from '../../../components/ui/Button';
 import ErrorMessage from '../../../components/ui/ErrorMessage';
-import { useUpload } from '../../../context/UploadProvider';
+import { useUpload } from '../../../context/useUpload';
 import { formatBytes, formatDateTime } from '../../../utils/format';
 import type { ResumableUpload } from '../utils/resumableUploads';
 

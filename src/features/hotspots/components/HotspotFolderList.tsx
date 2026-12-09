@@ -3,7 +3,7 @@ import { Fragment, useState, type FormEvent } from 'react';
 import Button from '../../../components/ui/Button';
 import ErrorMessage from '../../../components/ui/ErrorMessage';
 import Modal from '../../../components/ui/Modal';
-import { useAuth } from '../../../context/AuthContext';
+import { useAuth } from '../../../context/useAuth';
 import { isManager } from '../../../utils/roles';
 import OrganizationSelect from '../../organizations/components/OrganizationSelect';
 import { useOrganizations } from '../../organizations/hooks/useOrganizations';

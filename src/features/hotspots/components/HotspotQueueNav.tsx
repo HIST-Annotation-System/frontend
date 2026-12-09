@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import type { Hotspot, HotspotListQuery } from '../../../types/hotspot';
 import { useHotspots } from '../hooks/useHotspots';
 import './Hotspots.css';

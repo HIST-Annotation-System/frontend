@@ -1,5 +1,5 @@
 import { Moon, Sun } from 'lucide-react';
-import { useTheme } from '../../context/ThemeProvider';
+import { useTheme } from '../../context/useTheme';
 
 /** Light/dark switch in a corner of the login screens. */
 export default function AuthAppearance() {

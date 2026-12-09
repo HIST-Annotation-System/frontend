@@ -1,28 +1,15 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { usersApi } from '../services/usersApi';
 import { authApi } from '../services/authApi';
-import type { AccountResponse } from '../types/user';
 import type { LoginRequest, ProfileSetup } from '../types/auth';
 import { ApiError, onSessionExpired } from '../services/httpClient';
 import { PASSWORD_TOO_SHORT } from '../utils/passwords';
+import { AuthContext } from './useAuth';
 
 const INVALID_CREDENTIALS = 'Nieprawidłowa nazwa użytkownika lub hasło.';
 const TOO_MANY_ATTEMPTS = 'Zbyt wiele nieudanych prób logowania. Spróbuj ponownie za kilka minut.';
 const AUTH_ME_KEY = ['auth', 'me'] as const;
-
-interface AuthContextType {
-  user: AccountResponse | null;
-  isLoading: boolean;
-  login: (data: LoginRequest) => Promise<void>;
-  setupProfile: (data: ProfileSetup) => Promise<void>;
-  /** Reloads the current user, e.g. after their profile changed. */
-  refetch: () => Promise<unknown>;
-  logout: () => Promise<void>;
-  error: string | null;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
@@ -95,12 +82,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
 }

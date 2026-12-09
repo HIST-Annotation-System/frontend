@@ -1,7 +1,7 @@
 import { RefreshCw } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import Button from '../../components/ui/Button';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import { useOrganizations } from '../../features/organizations/hooks/useOrganizations';
 import { BarList, DailyColumns, DonutChart, type Segment, type SeriesColor } from '../../features/stats/components/Charts';
 import { useStats } from '../../features/stats/hooks/useStats';

@@ -1,6 +1,6 @@
 import { ImageOff, Loader } from 'lucide-react';
 import type { KeyboardEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router';
 import { getThumbnailUrl } from '../../../services/slidesApi';
 import type { Slide } from '../../../types/slide';
 import { formatDateTime, formatDimensions, formatRelativeDate } from '../../../utils/format';
