@@ -1,0 +1,89 @@
+name: E2E
+
+# The Playwright suite against a throwaway stack (e2e/README.md), for one frontend and one backend commit. Called by
+# release.yml here and by the backend's release.yml, so either release is tested with the other's dev.
+on:
+  workflow_call:
+    inputs:
+      frontend_ref:
+        type: string
+        required: true
+      backend_ref:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # The values of e2e/docker-compose.e2e.yml and e2e/.env.e2e.example.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: e2e
+          POSTGRES_PASSWORD: e2e
+          POSTGRES_DB: e2e
+        ports: ["55432:5432"]
+        options: --health-cmd "pg_isready -U e2e -d e2e" --health-interval 2s --health-timeout 5s --health-retries 30
+      s3:
+        image: adobe/s3mock
+        env:
+          COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: e2e-bucket
+          COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT: "false"
+        ports: ["59000:9090"]
+    steps:
+      # Side by side, as the suite expects: run-backend.mjs starts the API from ../backend/.venv.
+      - uses: actions/checkout@v4
+        with:
+          repository: HIST-Annotation-System/frontend
+          ref: ${{ inputs.frontend_ref }}
+          path: frontend
+      - uses: actions/checkout@v4
+        with:
+          repository: HIST-Annotation-System/backend
+          ref: ${{ inputs.backend_ref }}
+          path: backend
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.26"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - working-directory: backend
+        run: uv sync --frozen --no-dev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - working-directory: frontend
+        run: npm ci
+      - id: playwright
+        working-directory: frontend
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >>"$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ steps.playwright.outputs.version }}
+      - working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      # CI=true (set by GitHub) switches the config to 2 workers, 2 retries and fresh servers.
+      - working-directory: frontend
+        run: |
+          cp e2e/.env.e2e.example e2e/.env.e2e
+          npm run e2e
+
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+          retention-days: 14
