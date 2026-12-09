@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       # Runtime dependencies only: dev tooling never reaches the browser. The log lists every finding; criticals block.
       # Raise to `high` once react-router is on v7 (its high advisories have no fix in v6).
       - run: npm audit --omit=dev --audit-level=critical
