@@ -1,15 +1,24 @@
 name: CI
 
+# The fast gate: every pull request and every push to dev. deploy.yml runs it again before deploying from main.
 on:
   pull_request:
   push:
     branches: [dev]
-  # deploy.yml runs it first on pushes to main.
   workflow_call:
 
+permissions:
+  contents: read
+
+concurrency:
+  # A new push to a pull request cancels the run for its older commit.
+  group: ci-${{ github.workflow_ref }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  check:
+  lint:
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,7 +26,32 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Fails on any error, and on more warnings than the ratchet in package.json allows.
       - run: npm run lint
-      # `build` type-checks (tsc -b) before bundling.
-      - run: npm run build
+
+  typecheck:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The app, the Vite config and the E2E suite.
+      - run: npm run typecheck
+
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - run: npm test
+      # Bundling only; the typecheck job covers `tsc`.
+      - run: npx vite build
