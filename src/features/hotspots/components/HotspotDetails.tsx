@@ -1,11 +1,11 @@
 import { Check, FolderInput, Pencil, Trash2, X } from 'lucide-react';
 import { Fragment, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import ActionMenu from '../../../components/ui/ActionMenu';
 import Button from '../../../components/ui/Button';
 import ErrorMessage from '../../../components/ui/ErrorMessage';
 import MoreDetails from '../../../components/ui/MoreDetails';
-import { useAuth } from '../../../context/AuthContext';
+import { useAuth } from '../../../context/useAuth';
 import { getHotspotThumbnailUrl } from '../../../services/hotspotsApi';
 import type { Hotspot, HotspotFolder } from '../../../types/hotspot';
 import { getErrorMessage } from '../../../utils/errors';

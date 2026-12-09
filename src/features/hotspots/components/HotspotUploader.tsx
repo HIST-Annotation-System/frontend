@@ -2,7 +2,7 @@ import { ChevronDown, FolderOpen, Images } from 'lucide-react';
 import { useRef, useState, type ChangeEvent, type RefObject } from 'react';
 import Button from '../../../components/ui/Button';
 import Modal from '../../../components/ui/Modal';
-import { useHotspotUploadContext } from '../../../context/HotspotUploadProvider';
+import { useHotspotUploadContext } from '../../../context/useHotspotUploadContext';
 import { useDismiss } from '../../../hooks/useDismiss';
 import { HOTSPOT_IMAGE_ACCEPT, pickHotspotImages } from '../utils/hotspotFiles';
 import './Hotspots.css';

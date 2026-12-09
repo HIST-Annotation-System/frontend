@@ -1,8 +1,8 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { ChevronDown, LayoutGrid, LogOut, Microscope, Moon, ShieldCheck, Sun, User } from 'lucide-react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import { useTheme } from '../../context/ThemeProvider';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { useAuth } from '../../context/useAuth';
+import { useTheme } from '../../context/useTheme';
 import { useDismiss } from '../../hooks/useDismiss';
 import { isManager, ROLE_LABELS } from '../../utils/roles';
 import BrandLogo from './BrandLogo';

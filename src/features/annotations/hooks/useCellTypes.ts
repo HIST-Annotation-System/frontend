@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { cellTypeQueryKeys, cellTypesApi } from '../../../services/cellTypesApi';
 import type { CellType } from '../../../types/cellType';
@@ -22,20 +22,18 @@ export function useCellTypes() {
  * so each type keeps the same color across sessions without storing it.
  */
 export function useCellTypeTool(cellTypes: CellType[]) {
-  const [activeCellTypeId, setActiveCellTypeId] = useState<number | null>(null);
+  const [chosenCellTypeId, setChosenCellTypeId] = useState<number | null>(null);
   const colorMap = useMemo(() => cellTypeColorMap(cellTypes), [cellTypes]);
 
   const selectCellType = useCallback((id: number) => {
-    setActiveCellTypeId(id);
+    setChosenCellTypeId(id);
   }, []);
 
-  // Auto-select first cell type when the list loads (if nothing chosen yet)
-  useEffect(() => {
-    if (activeCellTypeId == null && cellTypes.length > 0) {
-      const first = cellTypes.find((type) => type.name !== UNCLASSIFIED_CELL_TYPE_NAME) ?? cellTypes[0];
-      selectCellType(first.id);
-    }
-  }, [cellTypes, activeCellTypeId, selectCellType]);
+  // Until the user picks one: the first classified type once the list has loaded.
+  const activeCellTypeId =
+    chosenCellTypeId ??
+    (cellTypes.find((type) => type.name !== UNCLASSIFIED_CELL_TYPE_NAME) ?? cellTypes[0])?.id ??
+    null;
 
   return { activeCellTypeId, colorMap, selectCellType };
 }

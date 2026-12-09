@@ -41,11 +41,14 @@ Log in with the backend's `ADMIN_USERNAME` / `ADMIN_PASSWORD` (`admin` / `admin1
 | `npm run dev` | Development server with hot reload |
 | `npm run build` | Strict type check (`tsc -b`) and production build into `dist/` |
 | `npm run preview` | Serves `dist/` locally |
-| `npm run lint` | [Oxlint](https://oxc.rs/docs/guide/usage/linter) |
+| `npm run lint` | [Oxlint](https://oxc.rs/docs/guide/usage/linter); warnings fail it too |
+| `npm run typecheck` | `tsc` over the app, the Vite config and the E2E suite |
 | `npm test` | Unit tests ([Vitest](https://vitest.dev/)), next to the code as `*.test.ts` |
 | `npm run e2e:db`, `npm run e2e` | End-to-end tests ([Playwright](https://playwright.dev/)) against a throwaway stack; see [`e2e/README.md`](e2e/README.md) |
 
-CI runs `lint`, `build` and `test` on every pull request; run them before pushing.
+CI (`.github/workflows/ci.yml`) runs `lint`, `typecheck`, `test` and a build on every pull request and every push to
+`dev`; run them before pushing. Pull requests into `main` also run `release.yml`: the E2E suite (`e2e.yml`, against
+the backend's `dev`) and an audit of the runtime dependencies.
 
 ### Project structure
 
@@ -121,12 +124,19 @@ backend, so the page and the API share one origin and need no CORS. Hashed files
 variables and gets temporary AWS credentials through GitHub OIDC. The AWS resources are Terraform in the backend
 repository's `infra/`.
 
+The deploy ends with a smoke test through CloudFront (`APP_URL`): the site must serve this build's `index.html`, its
+assets, and `index.html` for an app route. To roll back, open the last good **Deploy** run in the Actions tab and
+**Re-run all jobs**: it builds and uploads that commit again (GitHub keeps runs re-runnable for about 30 days). Old
+`assets/` files are never deleted, so open tabs keep working either way.
+
 ## Contributing
 
 - `main` is production: every push to it deploys. `dev` is the integration branch.
 - Branch off `dev` (`feat/<topic>`, `bugfix/<topic>`) and open a pull request into `dev`. CI
   (`.github/workflows/ci.yml`) runs on every pull request and every push to `dev`.
-- Release by opening a pull request from `dev` into `main`. A change that needs a new API goes out after the backend's.
+- Release by opening a pull request from `dev` (or `hotfix/<topic>`) into `main`; it needs one approval and green
+  checks. A change that needs a new API goes out after the backend's.
+- Dependabot opens weekly update pull requests into `dev`.
 - Commit messages: `<type>: <summary>`, with `feat`, `bugfix`, `perf`, `test`, `style`, `docs` or `infra`.
 - Code, comments and test names are in English; UI strings are in Polish.
 

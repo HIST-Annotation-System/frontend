@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
 import Button from '../../../components/ui/Button';
-import { useUpload } from '../../../context/UploadProvider';
+import { useUpload } from '../../../context/useUpload';
 import { formatBytes } from '../../../utils/format';
 import { describeTransfer, progressPercent } from '../utils/uploadProgress';
 import { isActive, type UploadItem } from '../utils/uploadQueue';

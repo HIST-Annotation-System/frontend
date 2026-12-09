@@ -9,7 +9,7 @@ import { useSearchShortcut } from '../../hooks/useSearchShortcut';
 import { getErrorMessage } from '../../utils/errors';
 import { PASSWORD_MIN_LENGTH } from '../../utils/passwords';
 import { AdminEmpty, AdminSkeleton } from './AdminParts';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import { useOrganizations } from '../../features/organizations/hooks/useOrganizations';
 import { ALL_ROLES, isSystemAdmin, ORGANIZATION_ROLES, ROLE_LABELS } from '../../utils/roles';
 import CreateUserModal from '../../features/users/components/CreateUserModal';

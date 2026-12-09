@@ -2,7 +2,7 @@ import { Check } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Button from '../../components/ui/Button';
 import ErrorMessage from '../../components/ui/ErrorMessage';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import OrganizationSelect from '../../features/organizations/components/OrganizationSelect';
 import { useOrganizations } from '../../features/organizations/hooks/useOrganizations';
 import { useAgreementSettings } from '../../features/reannotation/hooks/useReannotation';

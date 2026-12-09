@@ -1,7 +1,7 @@
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { Annotorious, OpenSeadragonAnnotator } from '@annotorious/react';
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router';
 import ErrorMessage from '../components/ui/ErrorMessage';
 import Spinner from '../components/ui/Spinner';
 import HotspotBatchNotice from '../features/hotspots/components/HotspotBatchNotice';

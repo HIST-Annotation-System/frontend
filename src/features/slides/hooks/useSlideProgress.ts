@@ -1,4 +1,4 @@
-import { useUpload } from '../../../context/UploadProvider';
+import { useUpload } from '../../../context/useUpload';
 import type { Slide } from '../../../types/slide';
 import { progressPercent } from '../../upload/utils/uploadProgress';
 

@@ -2,7 +2,7 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useSearchShortcut } from '../hooks/useSearchShortcut';
 import { FolderOpen, SearchX } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router';
 import ErrorMessage from '../components/ui/ErrorMessage';
 import Button from '../components/ui/Button';
 import Spinner from '../components/ui/Spinner';
@@ -31,7 +31,7 @@ import {
 import { pageSlice } from '../features/hotspots/utils/pagination';
 import { sortOptionsFor } from '../features/hotspots/utils/hotspotSort';
 import type { HotspotFolder, HotspotListQuery } from '../types/hotspot';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { getErrorMessage } from '../utils/errors';
 import { canUpload } from '../utils/roles';
 import './HotspotsPage.css';

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Button from '../../../components/ui/Button';
 import Modal from '../../../components/ui/Modal';
-import { useAuth } from '../../../context/AuthContext';
+import { useAuth } from '../../../context/useAuth';
 import { organizationQueryKeys } from '../../../services/organizationsApi';
 import { usersApi } from '../../../services/usersApi';
 import type { AccountCreate, Role } from '../../../types/user';

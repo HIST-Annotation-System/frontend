@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import { useTheme } from '../../context/ThemeProvider';
+import { useTheme } from '../../context/useTheme';
 
 type CellTypeKey = 'lymphocyte' | 'tumour' | 'fibroblast' | 'macrophage' | 'plasma' | 'endothelial';
 

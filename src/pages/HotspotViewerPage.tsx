@@ -1,11 +1,11 @@
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { Annotorious } from '@annotorious/react';
 import { useCallback, useMemo, useState } from 'react';
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import ErrorMessage from '../components/ui/ErrorMessage';
 import BottomSections from '../components/ui/BottomSections';
 import Spinner from '../components/ui/Spinner';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import AnnotationLayer from '../features/annotations/components/AnnotationLayer';
 import AnnotationStatus from '../features/annotations/components/AnnotationStatus';
 import AnnotationFilters from '../features/annotations/components/AnnotationFilters';

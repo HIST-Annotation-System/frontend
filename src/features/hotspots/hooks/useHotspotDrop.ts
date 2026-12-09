@@ -1,5 +1,5 @@
 import { useState, type DragEvent } from 'react';
-import { useHotspotUploadContext } from '../../../context/HotspotUploadProvider';
+import { useHotspotUploadContext } from '../../../context/useHotspotUploadContext';
 import { pickDroppedHotspotImages, pickHotspotImages } from '../utils/hotspotFiles';
 
 const hasFiles = (event: DragEvent) => event.dataTransfer.types.includes('Files');

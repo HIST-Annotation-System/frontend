@@ -36,6 +36,8 @@ export default function ExcludedAreaHatching({ hidden = false }: { hidden?: bool
     const fills = container.querySelector('.a9s-gl-canvas');
     if (fills) fills.after(layer);
     else container.appendChild(layer);
+    // The layer is DOM outside React (inside the viewer's canvas); the portal below needs it as state.
+    // oxlint-disable-next-line react/set-state-in-effect
     setHost(layer);
     return () => {
       layer.remove();

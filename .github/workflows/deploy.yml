@@ -21,9 +21,10 @@ jobs:
   deploy:
     needs: check
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -33,7 +34,7 @@ jobs:
         env:
           VITE_API_URL: /api/v1
 
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: eu-north-1
@@ -49,3 +50,22 @@ jobs:
 
       - name: Invalidate CloudFront
         run: aws cloudfront create-invalidation --distribution-id "${{ vars.DISTRIBUTION_ID }}" --paths "/*"
+
+      # What users get: this build's index.html (invalidation can take minutes), its assets, and the SPA fallback.
+      - name: Smoke test through CloudFront
+        env:
+          URL: ${{ vars.APP_URL }}
+        run: |
+          live() { curl -fsS --max-time 10 "$URL$1" -o live.html && cmp -s live.html dist/index.html; }
+          for _ in $(seq 60); do
+            if live /; then break; fi
+            echo "Waiting for the new index.html"
+            sleep 5
+          done
+          live / || { echo "::error::$URL/ does not serve this build's index.html after 5 minutes"; exit 1; }
+          for asset in $(grep -oE '/assets/[^"]+\.(js|css)' dist/index.html); do
+            curl -fsS --max-time 10 -o /dev/null "$URL$asset" || { echo "::error::$URL$asset is missing"; exit 1; }
+            echo "ok $asset"
+          done
+          # Unknown paths are app routes: the viewer-request function answers them with index.html.
+          live /smoke-test/route || { echo "::error::$URL/smoke-test/route does not serve index.html"; exit 1; }

@@ -1,12 +1,12 @@
 import { Pencil, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import ActionMenu from '../../../components/ui/ActionMenu';
 import Button from '../../../components/ui/Button';
 import ErrorMessage from '../../../components/ui/ErrorMessage';
 import Modal from '../../../components/ui/Modal';
-import { useAuth } from '../../../context/AuthContext';
-import { useUpload } from '../../../context/UploadProvider';
+import { useAuth } from '../../../context/useAuth';
+import { useUpload } from '../../../context/useUpload';
 import { getThumbnailUrl } from '../../../services/slidesApi';
 import type { Slide } from '../../../types/slide';
 import { isManager, isSystemAdmin } from '../../../utils/roles';

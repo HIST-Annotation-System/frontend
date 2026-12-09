@@ -1,4 +1,4 @@
-import { useTheme } from '../../context/ThemeProvider';
+import { useTheme } from '../../context/useTheme';
 import logoLight from '../../assets/brand/histano-logo-light.png';
 import logoDark from '../../assets/brand/histano-logo-dark.png';
 

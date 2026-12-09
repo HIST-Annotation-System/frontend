@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import SidebarSection from '../../../components/ui/SidebarSection';
 import type { SlideDetail } from '../../../types/slide';
 import { useHotspotFolders, useSlideHotspots } from '../../hotspots/hooks/useHotspots';

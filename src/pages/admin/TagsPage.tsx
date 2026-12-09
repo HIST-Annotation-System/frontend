@@ -2,7 +2,7 @@ import { Pencil, Trash2 } from 'lucide-react';
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import Button from '../../components/ui/Button';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import { TagPill, VerdictMark } from '../../features/hotspots/components/TagMarks';
 import { useTagMutations, useTags } from '../../features/hotspots/hooks/useTags';
 import { useOrganizations } from '../../features/organizations/hooks/useOrganizations';

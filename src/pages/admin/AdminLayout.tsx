@@ -1,6 +1,6 @@
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
-import { NavLink, Outlet } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { NavLink, Outlet } from 'react-router';
+import { useAuth } from '../../context/useAuth';
 import { isSystemAdmin } from '../../utils/roles';
 import './AdminLayout.css';
 
