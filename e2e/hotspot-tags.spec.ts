@@ -98,9 +98,9 @@ test.describe('custom tags', () => {
 
     await expect(page.getByRole('button', { name: `Usuń tag ${name}` })).toBeVisible();
     await expect(page.getByText('wynik 4')).toBeVisible();
-    const saved = await hotspot();
-    expect(saved.score).toBe(4);
-    expect(saved.tags.map((tag) => tag.name)).toContain(name);
+    // The page shows the tag before its save request has finished.
+    await expect.poll(async () => (await hotspot()).score).toBe(4);
+    expect((await hotspot()).tags.map((tag) => tag.name)).toContain(name);
   });
 
   test('SCRUM-211: an existing tag can be picked from the list and removed again', async ({ page }) => {

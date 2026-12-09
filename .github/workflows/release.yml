@@ -1,0 +1,43 @@
+name: Release
+
+# The release gate: pull requests into main, which deploys on merge. ci.yml runs on them too; this adds the browser
+# suite against the backend about to be released (dev) and an audit of what ships to users.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-branch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      # Rulesets cannot restrict where a pull request into main comes from. A hotfix must be merged back into dev.
+      - env:
+          HEAD: ${{ github.head_ref }}
+        run: |
+          case "$HEAD" in
+            dev | hotfix/*) echo "Releasing from $HEAD" ;;
+            *) echo "::error::Pull requests into main come from dev or hotfix/*, not $HEAD"; exit 1 ;;
+          esac
+
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      # Runtime dependencies only: dev tooling never reaches the browser. The log lists every finding; criticals block.
+      # Raise to `high` once react-router is on v7 (its high advisories have no fix in v6).
+      - run: npm audit --omit=dev --audit-level=critical
+
+  e2e:
+    uses: ./.github/workflows/e2e.yml
+    with:
+      frontend_ref: ${{ github.event.pull_request.head.sha }}
+      backend_ref: dev
