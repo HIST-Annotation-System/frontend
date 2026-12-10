@@ -78,7 +78,7 @@ const MISSING_UNCERTAINTY =
   'Hotspoty, dla których model jeszcze jej nie podał (przetworzone wcześniej), są na końcu: przelicz ich folder.';
 
 /** How unsure the model is of its cells (1 - its mean confidence); descending puts the least sure first. */
-export const UNCERTAINTY_OPTIONS: HotspotSortOption[] = [
+const UNCERTAINTY_OPTIONS: HotspotSortOption[] = [
   {
     value: 'model_uncertainty',
     label: 'Niepewność modelu',

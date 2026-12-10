@@ -304,16 +304,6 @@ progress::-moz-progress-bar {
   flex: 1;
 }
 
-.preview-pane__actions {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.preview-pane__actions .btn {
-  width: 100%;
-}
-
 /* Panel floating over a viewer image: tool column, navigation, hotspot bars. */
 .floating-panel,
 .tool-column,

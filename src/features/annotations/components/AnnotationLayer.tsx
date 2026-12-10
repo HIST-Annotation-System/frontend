@@ -35,8 +35,6 @@ interface AnnotationLayerProps {
   hiddenLayers?: ReadonlySet<string>;
   /** How opaque each layer is drawn, 0 to 1 (a layer missing here is fully opaque). */
   layerOpacity?: ReadonlyMap<string, number>;
-  /** Colour that singles out shapes by id (the trace of one annotator's changes). */
-  highlights?: ReadonlyMap<string, string>;
   /** In layers, only this author's shapes can be edited: the model's and everyone else's are only selected. */
   editableBy?: string;
   /** A cell of this type was just drawn, so it has to be visible. */
@@ -60,7 +58,6 @@ export default function AnnotationLayer({
   hiddenClassIds,
   hiddenLayers,
   layerOpacity,
-  highlights,
   editableBy,
   onCellDrawn,
   onShapeDrawn,
@@ -167,8 +164,7 @@ export default function AnnotationLayer({
     const adjust = (id: string): StyleAdjustment | undefined => {
       const layer = layers?.get(id);
       const opacity = layer === undefined ? undefined : layerOpacity?.get(shownLayer(layer));
-      const color = highlights?.get(id);
-      return opacity === undefined && color === undefined ? undefined : { opacity, color };
+      return opacity === undefined ? undefined : { opacity };
     };
     return createAnnotationStyle(
       colors,
@@ -176,7 +172,7 @@ export default function AnnotationLayer({
       activeKind,
       adjust,
     );
-  }, [classes, activeClassId, activeKind, layers, layerOpacity, highlights]);
+  }, [classes, activeClassId, activeKind, layers, layerOpacity]);
 
   return (
     <OpenSeadragonAnnotator

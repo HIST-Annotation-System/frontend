@@ -5,22 +5,14 @@ interface SidebarSectionProps {
   title: string;
   /** Shown after the title, e.g. a count. */
   meta?: ReactNode;
-  /** The title rolls the body up and down. */
+  /** The title rolls the body up and down (it starts unrolled). */
   collapsible?: boolean;
-  /** Whether a collapsible section starts unrolled. */
-  defaultOpen?: boolean;
   children: ReactNode;
 }
 
 /** A section of a side pane: a plain header strip over its body. */
-export default function SidebarSection({
-  title,
-  meta,
-  collapsible = false,
-  defaultOpen = true,
-  children,
-}: SidebarSectionProps) {
-  const [open, setOpen] = useState(defaultOpen);
+export default function SidebarSection({ title, meta, collapsible = false, children }: SidebarSectionProps) {
+  const [open, setOpen] = useState(true);
   const isOpen = !collapsible || open;
   const heading = (
     <>
