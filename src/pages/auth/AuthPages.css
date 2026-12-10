@@ -113,8 +113,7 @@
   min-width: 0;
 }
 
-.auth-card .form-group > label,
-.auth-label {
+.auth-card .form-group > label {
   color: var(--c-text-2);
   font-size: 13px;
   font-weight: 500;

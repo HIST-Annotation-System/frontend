@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AccountResponse, Role } from '../types/user';
 import { UploadCancelledError, getErrorMessage } from './errors';
-import { formatRelativeDate } from './format';
+import { formatCount, formatRelativeDate } from './format';
 import { ALL_ROLES, ORGANIZATION_ROLES, ROLE_LABELS, canChangeTag, canUpload, isManager, isSystemAdmin } from './roles';
 
 const user = (role: Role): AccountResponse => ({ id: 1, username: 'u', role, is_first_login: false });
@@ -91,5 +91,13 @@ describe('formatRelativeDate', () => {
 
   it('shows the date after a week', () => {
     expect(formatRelativeDate(ago(8 * 86400))).toMatch(/2026/);
+  });
+});
+
+describe('formatCount', () => {
+  it('formats counts the Polish way', () => {
+    expect([0, 12, 1234, 12345, 1234567, 2.5].map(formatCount)).toEqual(
+      [0, 12, 1234, 12345, 1234567, 2.5].map((value) => value.toLocaleString('pl-PL')),
+    );
   });
 });

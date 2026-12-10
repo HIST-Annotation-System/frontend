@@ -1138,20 +1138,6 @@
   cursor: progress;
 }
 
-.hotspot-verdict__option[aria-pressed='false']:hover:not(:disabled) {
-  background: var(--c-hover);
-}
-
-.hotspot-verdict__option:focus-visible {
-  position: relative;
-  outline: 2px solid var(--c-focus-outline);
-  outline-offset: -2px;
-}
-
-.hotspot-verdict__option:disabled {
-  cursor: progress;
-}
-
 /* Browsing only looks at the verdict and tags. */
 .hotspot-tag-panel[data-locked] .hotspot-verdict__option:disabled,
 .hotspot-tag-panel[data-locked] .hotspot-tag-panel__add:disabled {

@@ -11,7 +11,7 @@ import type { HotspotStatus } from '../../types/hotspot';
 import type { Stats } from '../../types/stats';
 import type { TagDimension } from '../../types/tag';
 import { getErrorMessage } from '../../utils/errors';
-import { formatBytes, formatDateTime, formatDecimal } from '../../utils/format';
+import { formatBytes, formatCount, formatDateTime, formatDecimal } from '../../utils/format';
 import './StatsPage.css';
 import { isSystemAdmin, ROLE_LABELS } from '../../utils/roles';
 
@@ -35,8 +35,6 @@ const statusSegments = (counts: Record<HotspotStatus, number>): Segment[] =>
     value: counts[value],
     color: STATUS_COLORS[value],
   }));
-
-const formatCount = (value: number): string => value.toLocaleString('pl-PL');
 
 const formatDuration = (hours: number): string => {
   if (hours < 1) return `${Math.max(1, Math.round(hours * 60))} min`;

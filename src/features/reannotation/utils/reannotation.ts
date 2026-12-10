@@ -18,14 +18,6 @@ export const CHANGE_LABELS: Record<ChangeKind, string> = {
   added: 'dodane',
 };
 
-/** Outline colours of the cells the trace of one annotator singles out; unchanged ones keep their own. */
-export const CHANGE_COLORS: Partial<Record<ChangeKind, string>> = {
-  reshaped: '#d97706',
-  relabeled: '#2563eb',
-  added: '#16a34a',
-  removed: '#dc2626',
-};
-
 /** "2 z 3" while more have to confirm, "4 (min. 3)" once enough have. */
 export const confirmedLabel = (count: number): string =>
   count >= MIN_CONFIRMED ? `${count} (min. ${MIN_CONFIRMED})` : `${count} z ${MIN_CONFIRMED}`;

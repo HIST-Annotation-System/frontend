@@ -4,6 +4,8 @@ const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB'] as const;
 export const formatDecimal = (value: number, digits: number): string =>
   value.toLocaleString('pl-PL', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
+export const formatCount = (value: number): string => value.toLocaleString('pl-PL');
+
 export const formatBytes = (bytes: number): string => {
   let value = bytes;
   let unit = 0;

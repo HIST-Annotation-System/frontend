@@ -1,8 +1,7 @@
 import Modal from '../../../components/ui/Modal';
 import Spinner from '../../../components/ui/Spinner';
 import ErrorMessage from '../../../components/ui/ErrorMessage';
-import Button from '../../../components/ui/Button';
-import type { AgreementMetric, AnnotatorFigures } from '../../../types/reannotation';
+import type { AgreementMetric } from '../../../types/reannotation';
 import { getErrorMessage } from '../../../utils/errors';
 import { useAgreement } from '../hooks/useReannotation';
 import { CHANGE_LABELS, confirmedLabel, formatFigure, gatingValue, METRIC_LABELS } from '../utils/reannotation';
@@ -13,14 +12,12 @@ interface AgreementDialogProps {
   hotspotName: string;
   open: boolean;
   onClose: () => void;
-  /** Shows an annotator's changes on the image; left out where there is no image (the catalogue). */
-  onShowTrace?: (annotator: AnnotatorFigures) => void;
 }
 
 const nameOf = ({ full_name, username }: { full_name: string | null; username: string }) => full_name ?? username;
 
 /** Everything about how a hotspot's annotators agree; each annotator's own figures are for administrators only. */
-export default function AgreementDialog({ hotspotId, hotspotName, open, onClose, onShowTrace }: AgreementDialogProps) {
+export default function AgreementDialog({ hotspotId, hotspotName, open, onClose }: AgreementDialogProps) {
   const { data, isPending, isError, error } = useAgreement(hotspotId, open);
 
   let body;
@@ -87,7 +84,6 @@ export default function AgreementDialog({ hotspotId, hotspotName, open, onClose,
                     <th title="Zgodność grupy bez tej osoby">Jaccard bez</th>
                     <th title="Średni indeks Jaccarda (IoU) z pozostałymi">Jaccard z resztą</th>
                     <th>Zmiany względem modelu</th>
-                    {onShowTrace && <th />}
                   </tr>
                 </thead>
                 <tbody>
@@ -104,19 +100,6 @@ export default function AgreementDialog({ hotspotId, hotspotName, open, onClose,
                           .map((kind) => `${CHANGE_LABELS[kind]}: ${annotator.changes[kind].length}`)
                           .join(' · ') || '—'}
                       </td>
-                      {onShowTrace && (
-                        <td>
-                          <Button
-                            variant="ghost"
-                            onClick={() => {
-                              onShowTrace(annotator);
-                              onClose();
-                            }}
-                          >
-                            Pokaż na obrazie
-                          </Button>
-                        </td>
-                      )}
                     </tr>
                   ))}
                 </tbody>

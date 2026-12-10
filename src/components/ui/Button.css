@@ -65,16 +65,6 @@
   color: #ffffff;
 }
 
-.btn--danger-outline {
-  border-color: var(--c-danger);
-  color: var(--c-danger-text);
-}
-
-.btn--danger-outline:hover:not(:disabled) {
-  background: var(--c-danger-soft);
-  color: var(--c-danger-text);
-}
-
 .btn--ghost {
   border-color: transparent;
   background: transparent;
