@@ -104,6 +104,25 @@ describe('remembered uploads', () => {
     expect(loadResumableUploads(storage)).toEqual([]);
   });
 
+  it('offers nothing when the browser blocks site data', async () => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get: () => {
+        throw new DOMException('blocked', 'SecurityError');
+      },
+    });
+    try {
+      expect(loadResumableUploads()).toEqual([]);
+      expect(() => rememberUpload(upload('a'))).not.toThrow();
+      expect(() => forgetUpload('a')).not.toThrow();
+      expect(await findAbandonedUploads(undefined, null)).toEqual([]);
+    } finally {
+      if (original) Object.defineProperty(globalThis, 'localStorage', original);
+      else delete (globalThis as { localStorage?: Storage }).localStorage;
+    }
+  });
+
   it('matches the file by name, size and modification time', () => {
     const saved = upload('a');
     expect(isSameFile(saved, { name: 'a.svs', size: 100, lastModified: 7 })).toBe(true);
