@@ -17,7 +17,8 @@ type ToolComponent = Parameters<SlideAnnotator['registerDrawingTool']>[1];
 
 /** Registers the drawing tools and the path editor; must run before the tool is set (unknown tools throw). */
 export const registerDrawingTools = (anno: SlideAnnotator): void => {
-  // The plugin does not export its path tool: it is picked up while mountPlugin registers it.
+  // HACK: @annotorious/plugin-tools (1.6.0) exports only mountPlugin, so its path tool is picked up while mountPlugin
+  // registers it. Remove when: the plugin exports the path tool.
   let pathTool: ToolComponent | undefined;
   mountPlugin({
     ...anno,
