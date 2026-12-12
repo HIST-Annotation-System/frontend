@@ -82,7 +82,7 @@ export function applyAnnotationChanges(annotation: Annotation, changes: Annotati
 
 /** The server's copy in its place in the list, so saving never renumbers or reorders the others. */
 function withSaved(current: Annotation[], saved: Annotation): Annotation[] {
-  const absorbed = new Set((saved.absorbed_ids ?? []).filter((id) => id !== saved.id));
+  const absorbed = new Set(saved.absorbed_ids.filter((id) => id !== saved.id));
   const kept = current.filter((item) => !absorbed.has(item.id));
   return kept.some((item) => item.id === saved.id)
     ? kept.map((item) => (item.id === saved.id ? saved : item))
@@ -118,11 +118,12 @@ export function useAnnotationMutations(owner: AnnotationOwner) {
       const fresh = new Map((await listAnnotations(owner)).map((item) => [item.id, item.inside_excluded]));
       if (flagRefreshes.get(key) !== token) return;
       updateCache((current) =>
-        current.map((item) =>
-          fresh.has(item.id) && fresh.get(item.id) !== item.inside_excluded
-            ? { ...item, inside_excluded: fresh.get(item.id) }
-            : item,
-        ),
+        current.map((item) => {
+          const insideExcluded = fresh.get(item.id);
+          return insideExcluded !== undefined && insideExcluded !== item.inside_excluded
+            ? { ...item, inside_excluded: insideExcluded }
+            : item;
+        }),
       );
     } catch {
       // Only the warnings are stale; the next change or reload brings them up to date.

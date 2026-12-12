@@ -8,7 +8,14 @@ import AppLayout from './AppLayout';
 
 vi.mock('../../context/useAuth', () => ({
   useAuth: () => ({
-    user: { id: 1, username: 'ala', role: 'ANNOTATOR', is_first_login: false } satisfies AccountResponse,
+    user: {
+      id: 1,
+      username: 'ala',
+      role: 'ANNOTATOR',
+      is_first_login: false,
+      organization: null,
+      profile: { id: 1, first_name: '', last_name: '', can_upload: false },
+    } satisfies AccountResponse,
     logout: vi.fn(),
   }),
 }));

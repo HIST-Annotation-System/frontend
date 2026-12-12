@@ -1,9 +1,6 @@
-export interface OrganizationRef {
-  id: number;
-  name: string;
-}
+import type { components } from './api.gen';
 
-export interface Organization extends OrganizationRef {
-  created_at: string;
-  member_count: number;
-}
+type Schemas = components['schemas'];
+
+export type OrganizationRef = Schemas['OrganizationRef'];
+export type Organization = Schemas['OrganizationRead'];

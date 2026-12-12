@@ -1,4 +1,5 @@
-export interface CellType {
-  id: number;
-  name: string;
-}
+import type { components } from './api.gen';
+
+type Schemas = components['schemas'];
+
+export type CellType = Schemas['CellTypeRead'];

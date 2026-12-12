@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { getBoxFeatures } from '../../../services/hotspotsApi';
-import type { BoxFeatures } from '../../../types/hotspot';
+import type { HotspotFeature } from '../../../types/hotspot';
 import { boxKey, MAX_BATCH_BOXES, type Box } from '../utils/hotspotBoxes';
 
-export type BoxFeatureValues = BoxFeatures['features'];
+/** The API sends a string-keyed map; its keys are the sort features. */
+export type BoxFeatureValues = Partial<Record<HotspotFeature, number>>;
 
 /** How long the boxes must stay the same before their stats are asked for (a drag changes them constantly). */
 const FETCH_DELAY_MS = 250;

@@ -84,7 +84,7 @@ export function useAnnotoriousSync({
     // from the saved shape.
     const showStored = (saved: Annotation, draft: AnnotationDraft) => {
       shownIds.current.add(saved.id);
-      (saved.absorbed_ids ?? []).forEach((id) => {
+      saved.absorbed_ids.forEach((id) => {
         absorbed.add(id);
         knownShapes.delete(id);
         dropAbsorbed(id);
