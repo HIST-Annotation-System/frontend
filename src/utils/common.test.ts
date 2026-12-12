@@ -4,7 +4,14 @@ import { UploadCancelledError, getErrorMessage } from './errors';
 import { formatCount, formatRelativeDate } from './format';
 import { ALL_ROLES, ORGANIZATION_ROLES, ROLE_LABELS, canChangeTag, canUpload, isManager, isSystemAdmin } from './roles';
 
-const user = (role: Role): AccountResponse => ({ id: 1, username: 'u', role, is_first_login: false });
+const user = (role: Role): AccountResponse => ({
+  id: 1,
+  username: 'u',
+  role,
+  is_first_login: false,
+  organization: null,
+  profile: { id: 1, first_name: 'A', last_name: 'B', can_upload: false },
+});
 
 describe('roles', () => {
   it.each([
@@ -26,7 +33,6 @@ describe('roles', () => {
     const profile = (can_upload: boolean) => ({ id: 1, first_name: 'A', last_name: 'B', can_upload });
     expect(canUpload(user('ADMIN'))).toBe(true);
     expect(canUpload({ ...user('ORG_ADMIN'), profile: profile(false) })).toBe(true);
-    expect(canUpload(user('ANNOTATOR'))).toBe(false);
     expect(canUpload({ ...user('ANNOTATOR'), profile: profile(false) })).toBe(false);
     expect(canUpload({ ...user('ANNOTATOR'), profile: profile(true) })).toBe(true);
   });

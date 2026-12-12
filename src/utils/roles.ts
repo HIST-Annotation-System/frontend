@@ -18,7 +18,7 @@ export const isManager = (user: AccountResponse | null | undefined): boolean =>
 
 /** May upload slides and hotspot images: administrators, and annotators given "Może wgrywać pliki". */
 export const canUpload = (user: AccountResponse | null | undefined): boolean =>
-  isManager(user) || !!user?.profile?.can_upload;
+  isManager(user) || !!user?.profile.can_upload;
 
 /**
  * May rename, re-weight or delete `tag`: the system admin any tag, an organization's admin only their organization's

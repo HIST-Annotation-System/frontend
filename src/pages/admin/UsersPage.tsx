@@ -21,7 +21,7 @@ type OrganizationFilter = number | typeof ALL_ORGANIZATIONS;
 
 /** "First Last", or null when the profile has neither name set. */
 function fullNameOf(user: AccountResponse): string | null {
-  const name = `${user.profile?.first_name ?? ''} ${user.profile?.last_name ?? ''}`.trim();
+  const name = `${user.profile.first_name} ${user.profile.last_name}`.trim();
   return name || null;
 }
 
@@ -102,9 +102,9 @@ export default function UsersPage() {
 
   const openEditModal = (user: AccountResponse) => {
     setEditingUser(user);
-    setEditFirstName(user.profile?.first_name || '');
-    setEditLastName(user.profile?.last_name || '');
-    setEditCanUpload(user.profile?.can_upload || false);
+    setEditFirstName(user.profile.first_name);
+    setEditLastName(user.profile.last_name);
+    setEditCanUpload(user.profile.can_upload);
     setEditRole(user.role);
     setEditOrganizationId(user.organization?.id ?? '');
     setEditPassword('');
@@ -274,8 +274,8 @@ export default function UsersPage() {
                     {user.organization?.name ?? <span className="admin-table__faint">—</span>}
                   </td>
                 )}
-                <td className={user.profile?.can_upload ? undefined : 'admin-table__faint'}>
-                  {user.profile?.can_upload ? 'tak' : '—'}
+                <td className={user.profile.can_upload ? undefined : 'admin-table__faint'}>
+                  {user.profile.can_upload ? 'tak' : '—'}
                 </td>
                 <td>
                   <span className={`admin-dot${user.is_first_login ? ' admin-dot--pending' : ''}`}>

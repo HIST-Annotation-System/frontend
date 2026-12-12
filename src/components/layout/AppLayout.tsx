@@ -52,7 +52,7 @@ export default function AppLayout() {
   };
 
   const displayName =
-    user && (user.profile?.first_name || user.profile?.last_name)
+    user && (user.profile.first_name || user.profile.last_name)
       ? `${user.profile.first_name} ${user.profile.last_name}`
       : user?.username;
 

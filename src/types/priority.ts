@@ -1,5 +1,6 @@
-/** A measurement the estimated priority of an unrated hotspot is made of. */
-export type PriorityComponent = 'cell_density' | 'hematoxylin' | 'glcm_contrast' | 'edge_density' | 'entropy';
+import type { components } from './api.gen';
 
-/** How much each component counts; 0 switches it off. Set by the admin, the same for every organization. */
+export type PriorityComponent = components['schemas']['PriorityComponent'];
+
+/** How much each component counts; 0 switches it off. The API sends it as a string-keyed map (`weights`). */
 export type PriorityWeights = Record<PriorityComponent, number>;

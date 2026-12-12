@@ -45,6 +45,11 @@ Log in with the backend's `ADMIN_USERNAME` / `ADMIN_PASSWORD` (`admin` / `admin1
 | `npm run typecheck` | `tsc` over the app, the Vite config and the E2E suite |
 | `npm test` | Unit tests ([Vitest](https://vitest.dev/)), next to the code as `*.test.ts` |
 | `npm run e2e:db`, `npm run e2e` | End-to-end tests ([Playwright](https://playwright.dev/)) against a throwaway stack; see [`e2e/README.md`](e2e/README.md) |
+| `npm run api:types` | Regenerates `src/types/api.gen.ts` from the running local API's OpenAPI schema (run it after the backend's schemas change, and commit the result) |
+
+The API's request and response types come from `src/types/api.gen.ts`; `src/types/*.ts` give them the app's names and
+narrow the few the schema can't express (maps keyed by a known set of names). The generator runs on TypeScript 5
+through `npx`, as it does not support TypeScript 7 yet.
 
 CI (`.github/workflows/ci.yml`) runs `lint`, `typecheck`, `test` and a build on every pull request and every push to
 `dev`; run them before pushing. Pull requests into `main` also run `release.yml`: the E2E suite (`e2e.yml`, against

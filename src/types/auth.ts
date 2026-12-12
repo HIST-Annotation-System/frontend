@@ -1,21 +1,7 @@
-import type { OrganizationRef } from './organization';
-import type { Role } from './user';
+import type { components } from './api.gen';
 
-export interface LoginRequest {
-  username: string;
-  password: string;
-}
+type Schemas = components['schemas'];
 
-export interface TokenResponse {
-  access_token?: string;
-  token_type: string;
-  is_first_login: boolean;
-  role?: Role;
-  organization?: OrganizationRef | null;
-}
-
-export interface ProfileSetup {
-  new_password: string;
-  first_name: string;
-  last_name: string;
-}
+export type LoginRequest = Schemas['LoginRequest'];
+export type TokenResponse = Schemas['TokenResponse'];
+export type ProfileSetup = Schemas['ProfileSetup'];
