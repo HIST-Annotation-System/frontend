@@ -8,8 +8,9 @@ export default defineConfig({
   test: {
     // Unit tests only: e2e/ holds Playwright specs, run with `npm run e2e`.
     include: ['src/**/*.test.{ts,tsx}'],
-    // Annotorious imports named exports from OpenSeadragon, a CommonJS module that Node's ESM loader cannot split
-    // up; transforming it with Vite (as the dev server and the build do) can.
+    // HACK: Annotorious imports named exports from OpenSeadragon, a CommonJS module that Node's ESM loader cannot split
+    // up; transforming it with Vite (as the dev server and the build do) can. Remove when: OpenSeadragon ships ES
+    // modules (without this line, the tests that load Annotorious fail with "Named export 'Point' not found").
     server: { deps: { inline: [/@annotorious\//] } },
   },
 })
