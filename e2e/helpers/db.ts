@@ -39,13 +39,6 @@ export const markSegmentationDone = (hotspotId: string): Promise<void> =>
     await db.query("UPDATE hotspots SET segmentation_status = 'done' WHERE id = $1", [hotspotId]);
   });
 
-// Hotspots annotated in the old shared way (before layers per annotator) have `layered = false`; new ones cannot be
-// made that way through the app, so the old state is written directly.
-export const markLegacyHotspot = (hotspotId: string): Promise<void> =>
-  withDb(async (db) => {
-    await db.query("UPDATE hotspots SET layered = false, segmentation_status = 'done' WHERE id = $1", [hotspotId]);
-  });
-
 // The model's mean confidence in a hotspot's cells comes from the ML worker, which is not part of the E2E stack.
 export const setModelConfidence = (hotspotId: string, outline: number, cellTypes: number): Promise<void> =>
   withDb(async (db) => {

@@ -159,9 +159,9 @@ export default function HotspotDetails({ hotspot, folders, linkSearch }: Hotspot
             <dt title="Jak bardzo model nie jest pewien, że jego obrysy to komórki (średnio po komórkach)">
               Niepewność segm.
             </dt>
-            <dd>{uncertaintyLabel(hotspot.model_outline_confidence, hotspot.confidence_pending)}</dd>
+            <dd>{uncertaintyLabel(hotspot.model_outline_confidence)}</dd>
             <dt title="Jak bardzo model nie jest pewien typów komórek (średnio po komórkach z typem)">Niepewność klas.</dt>
-            <dd>{uncertaintyLabel(hotspot.model_class_confidence, hotspot.confidence_pending)}</dd>
+            <dd>{uncertaintyLabel(hotspot.model_class_confidence)}</dd>
             <dt>Dodano</dt>
             <dd>{formatDateTime(hotspot.created_at)}</dd>
             <dt>Rozmiar</dt>

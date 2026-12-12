@@ -23,7 +23,7 @@ describe('roles', () => {
   });
 
   it('lets managers upload, and annotators only with the upload permission', () => {
-    const profile = (can_upload: boolean) => ({ id: 1, first_name: 'A', last_name: 'B', can_upload, categories: [] });
+    const profile = (can_upload: boolean) => ({ id: 1, first_name: 'A', last_name: 'B', can_upload });
     expect(canUpload(user('ADMIN'))).toBe(true);
     expect(canUpload({ ...user('ORG_ADMIN'), profile: profile(false) })).toBe(true);
     expect(canUpload(user('ANNOTATOR'))).toBe(false);
