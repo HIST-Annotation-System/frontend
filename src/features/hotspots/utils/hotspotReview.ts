@@ -1,4 +1,4 @@
-import type { Hotspot, HotspotListQuery, HotspotSort, HotspotStatus, SortOrder } from '../../../types/hotspot';
+import type { HotspotListQuery, HotspotSort, HotspotStatus, SortOrder } from '../../../types/hotspot';
 import { sortOptionsFor } from './hotspotSort';
 
 /** Assess (tag) untagged hotspots, or reannotate tagged ones. */
@@ -93,13 +93,6 @@ export function readCatalogParams(params: URLSearchParams): CatalogParams {
 /** The hotspot list request for the catalog state. */
 export function catalogQuery({ sort, order, status, tagIds }: CatalogParams, folderId: string | null): HotspotListQuery {
   return { folderId, sort, order, status, tagIds };
-}
-
-/** Where the hotspot is in the review (mirrors the API's status filter). */
-export function hotspotStatus(hotspot: Pick<Hotspot, 'tags' | 'reannotated_at'>): HotspotStatus {
-  if (hotspot.reannotated_at !== null) return 'reannotated';
-  const dimensions = new Set(hotspot.tags.map((tag) => tag.dimension));
-  return dimensions.has('importance') && dimensions.has('accuracy') ? 'to_reannotate' : 'untagged';
 }
 
 /** A freshly opened mode: its presets, every folder, no tag filter. */

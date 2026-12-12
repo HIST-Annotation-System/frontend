@@ -15,7 +15,7 @@ import { useHotspotMutations } from '../hooks/useHotspots';
 import { useTags } from '../hooks/useTags';
 import { formatLength } from '../utils/hotspotFormat';
 import { segmentationLabel, uncertaintyLabel } from '../utils/hotspotSegmentation';
-import { HOTSPOT_STATUS_OPTIONS, hotspotStatus } from '../utils/hotspotReview';
+import { HOTSPOT_STATUS_OPTIONS } from '../utils/hotspotReview';
 import { HOTSPOT_FEATURES } from '../utils/hotspotSort';
 import { TAG_DIMENSIONS } from '../utils/hotspotTags';
 import HotspotDeleteModal from './HotspotDeleteModal';
@@ -52,7 +52,7 @@ export default function HotspotDetails({ hotspot, folders, linkSearch }: Hotspot
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const link = `/hotspots/${hotspot.id}${linkSearch}`;
-  const status = HOTSPOT_STATUS_OPTIONS.find((option) => option.value === hotspotStatus(hotspot));
+  const status = HOTSPOT_STATUS_OPTIONS.find((option) => option.value === hotspot.status);
   const folderName = folders.find((folder) => folder.id === hotspot.folder_id)?.name ?? '—';
   const { data: allTags = [] } = useTags();
   const customTags = hotspot.tags.filter((tag) => tag.dimension === null);
