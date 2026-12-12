@@ -97,10 +97,10 @@ Vite reads `VITE_*` variables at build time from `.env.local` (gitignored) or th
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `VITE_API_URL` | `http://localhost:8000/api/v1` | The API; production builds use `/api/v1` (same origin) |
 | `VITE_UPLOAD_CONCURRENCY` | `4` | Parts of a slide uploaded in parallel (1-8) |
 
-The local API allows the origin `http://localhost:5173` (the backend's `BACKEND_CORS_ORIGINS`).
+The app calls the API on its own origin (`/api/v1`). The dev server proxies `/api` to `http://localhost:8000`, or to
+`API_PROXY_TARGET` if set; in production CloudFront routes it.
 
 ## Features
 
@@ -117,8 +117,8 @@ The local API allows the origin `http://localhost:5173` (the backend's `BACKEND_
 
 ## Deployment
 
-Every push to `main` deploys (`.github/workflows/deploy.yml`, after the same checks as CI): the app is built with
-`VITE_API_URL=/api/v1` and copied to an S3 bucket behind CloudFront, which serves it and routes `/api/*` to the
+Every push to `main` deploys (`.github/workflows/deploy.yml`, after the same checks as CI): the app is built and
+copied to an S3 bucket behind CloudFront, which serves it and routes `/api/*` to the
 backend, so the page and the API share one origin and need no CORS. Hashed files under `assets/` are cached forever,
 `index.html` never. The workflow reads `AWS_ROLE_ARN`, `FRONTEND_BUCKET` and `DISTRIBUTION_ID` from the repository's
 variables and gets temporary AWS credentials through GitHub OIDC. The AWS resources are Terraform in the backend

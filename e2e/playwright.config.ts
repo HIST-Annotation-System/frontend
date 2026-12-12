@@ -42,7 +42,7 @@ export default defineConfig({
       command: `npx vite --port ${new URL(env.baseUrl).port} --strictPort`,
       cwd: '..',
       url: env.baseUrl,
-      env: { VITE_API_URL: env.apiUrl },
+      env: { API_PROXY_TARGET: apiOrigin },
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
     },

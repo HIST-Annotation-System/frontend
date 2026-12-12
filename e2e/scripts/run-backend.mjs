@@ -39,7 +39,6 @@ const backendEnv = {
   SEGMENTATION_ENABLED: 'false',
   JWT_SECRET: 'e2e-secret',
   JWT_ALGORITHM: 'HS256',
-  BACKEND_CORS_ORIGINS: JSON.stringify([need('E2E_BASE_URL')]),
   ADMIN_USERNAME: need('E2E_ADMIN_USER'),
   ADMIN_PASSWORD: need('E2E_ADMIN_PASS'),
 };
