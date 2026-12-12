@@ -35,10 +35,9 @@ export function gateLabel(summary: ReannotationSummary): string | null {
   return `${METRIC_LABELS[summary.metric]} ${formatFigure(value)} / ${formatFigure(summary.threshold)}`;
 }
 
-/** Where a hotspot's reannotation stands, in words; null for one marked by hand (it has no progress). */
-export function progressLabel(hotspot: Pick<Hotspot, 'reannotation' | 'reannotated_at'>): string | null {
+/** Where a hotspot's reannotation stands, in words. */
+export function progressLabel(hotspot: Pick<Hotspot, 'reannotation' | 'reannotated_at'>): string {
   const { reannotation: summary } = hotspot;
-  if (!summary.layered) return null;
   if (hotspot.reannotated_at !== null) return 'Poprawione';
   if (summary.started_count === 0) return 'Nie rozpoczęto';
   return `Zatwierdziło ${confirmedLabel(summary.confirmed_count)}`;

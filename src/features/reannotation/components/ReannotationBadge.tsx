@@ -5,11 +5,10 @@ import AgreementDialog from './AgreementDialog';
 import './Reannotation.css';
 
 /** The state of a hotspot's reannotation in the catalogue: progress, then the gating figure against T. A click opens
- * the details. Nothing for a hotspot marked reannotated by hand. */
+ * the details. */
 export default function ReannotationBadge({ hotspot }: { hotspot: Hotspot }) {
   const [open, setOpen] = useState(false);
   const progress = progressLabel(hotspot);
-  if (progress === null) return null;
   const gate = gateLabel(hotspot.reannotation);
 
   return (

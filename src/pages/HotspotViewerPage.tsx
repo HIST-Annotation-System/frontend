@@ -24,7 +24,6 @@ import {
 import { FALLBACK_CELL_TYPE_COLOR } from '../features/annotations/utils/cellTypeColors';
 import HotspotInfoPanel from '../features/hotspots/components/HotspotInfoPanel';
 import HotspotQueueNav from '../features/hotspots/components/HotspotQueueNav';
-import HotspotReannotatedButton from '../features/hotspots/components/HotspotReannotatedButton';
 import HotspotTagPanel from '../features/hotspots/components/HotspotTagPanel';
 import HotspotTagMarks from '../features/hotspots/components/TagMarks';
 import HotspotViewer from '../features/hotspots/components/HotspotViewer';
@@ -91,9 +90,9 @@ function HotspotWorkspace({ hotspot, cellTypes }: HotspotWorkspaceProps) {
   const catalog = readCatalogParams(searchParams);
   const { user } = useAuth();
   const username = user?.username;
-  const { layered, my_status: myStatus } = hotspot.reannotation;
-  // Only reannotating changes annotations: in layers, once the user has started and until they confirm.
-  const readOnly = catalog.mode !== 'reannotate' || (layered && myStatus !== 'draft');
+  const { my_status: myStatus } = hotspot.reannotation;
+  // Only reannotating changes annotations: once the user has started and until they confirm.
+  const readOnly = catalog.mode !== 'reannotate' || myStatus !== 'draft';
   const [error, setError] = useState<string | null>(null);
   // Every mode starts by looking around (pan and zoom); a drawing tool is picked from the tool panel.
   const [toolMode, setToolMode] = useState<ToolMode>('navigate');
@@ -138,7 +137,7 @@ function HotspotWorkspace({ hotspot, cellTypes }: HotspotWorkspaceProps) {
   const [hiddenLayers, setHiddenLayers] = useState<ReadonlySet<string>>(new Set<string>());
   // Once the user has a layer of their own, the model's cells they have changed or confirmed are out of the way:
   // only those still waiting for them are drawn, unless they ask for all.
-  const hasOwnLayer = layered && myStatus !== null;
+  const hasOwnLayer = myStatus !== null;
   const [modelFilter, setModelFilter] = useState<ModelFilter>('remaining');
   const shownModelFilter = hasOwnLayer ? modelFilter : null;
   const hiddenLayerParts = useMemo(() => hiddenParts(hiddenLayers, shownModelFilter), [hiddenLayers, shownModelFilter]);
@@ -227,7 +226,7 @@ function HotspotWorkspace({ hotspot, cellTypes }: HotspotWorkspaceProps) {
                   hiddenClassIds={hiddenClassIds}
                   hiddenLayers={hiddenLayerParts}
                   layerOpacity={layerOpacity}
-                  editableBy={layered ? username : undefined}
+                  editableBy={username}
                   onCellDrawn={showClass}
                   onShapeDrawn={showDrawnLayer}
                   onError={setError}
@@ -251,7 +250,7 @@ function HotspotWorkspace({ hotspot, cellTypes }: HotspotWorkspaceProps) {
                       owner={owner}
                       classes={classes}
                       readOnly={readOnly}
-                      editableBy={layered ? username : undefined}
+                      editableBy={username}
                       onTypeChosen={(classId) => {
                         selectCellType(Number(classId));
                         showClass(classId);
@@ -317,7 +316,7 @@ function HotspotWorkspace({ hotspot, cellTypes }: HotspotWorkspaceProps) {
                   {/* The step that ends a reannotation: pinned to the bottom of the panel, below everything else. */}
                   {catalog.mode === 'reannotate' && (
                     <div className="viewer-panel__footer">
-                      {layered ? <ReannotationControls hotspot={hotspot} /> : <HotspotReannotatedButton hotspot={hotspot} />}
+                      <ReannotationControls hotspot={hotspot} />
                     </div>
                   )}
                 </aside>

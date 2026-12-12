@@ -41,15 +41,6 @@ async function putObject(name: string, body: Buffer) {
   return key;
 }
 
-test('SCRUM-52: the storage browser lists the folders and files of the bucket', async () => {
-  const key = await putObject('listed.tif', makeTiledTiff());
-  const root = await admin.get<{ prefixes: string[] }>('storage/browse');
-  expect(root.prefixes).toContain(`${prefix}/`);
-  const inside = await admin.get<{ objects: { key: string; size: number }[] }>(`storage/browse?prefix=${prefix}/`);
-  expect(inside.objects.map((object) => object.key)).toEqual([key]);
-  expect(inside.objects[0].size).toBeGreaterThan(0);
-});
-
 test('SCRUM-52: a file in the bucket is imported as a slide, and importing it again returns the same slide', async () => {
   const key = await putObject('imported.tif', makeTiledTiff());
   const organizationId = await admin.e2eOrganizationId();
@@ -75,10 +66,9 @@ test('SCRUM-52: a key that is not in the bucket is refused as not found', async 
   expect(response.status()).toBe(404);
 });
 
-test('SCRUM-27: only the system admin may browse or import', async () => {
+test('SCRUM-27: only the system admin may import', async () => {
   const key = await putObject('forbidden.tif', makeTiledTiff());
   const orgAdmin = await Api.as(env.orgAdmin);
-  expect((await orgAdmin.ctx.get('storage/browse')).status()).toBe(403);
   const response = await orgAdmin.ctx.post('upload/import-from-storage', { data: { key } });
   expect(response.status()).toBe(403);
   await orgAdmin.dispose();

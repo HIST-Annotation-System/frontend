@@ -18,13 +18,12 @@ describe('segmentationLabel', () => {
 
 describe('uncertaintyLabel', () => {
   it('shows how unsure the model is, as a percentage', () => {
-    expect(uncertaintyLabel(0.83, false)).toBe('17%');
-    expect(uncertaintyLabel(1, false)).toBe('0%');
+    expect(uncertaintyLabel(0.83)).toBe('17%');
+    expect(uncertaintyLabel(1)).toBe('0%');
   });
 
-  it('shows a dash before the model has reported it, and a note while it is being rescored', () => {
-    expect(uncertaintyLabel(null, false)).toBe('—');
-    expect(uncertaintyLabel(undefined, undefined)).toBe('—');
-    expect(uncertaintyLabel(0.5, true)).toBe('Przeliczanie…');
+  it('shows a dash before the model has reported it', () => {
+    expect(uncertaintyLabel(null)).toBe('—');
+    expect(uncertaintyLabel(undefined)).toBe('—');
   });
 });

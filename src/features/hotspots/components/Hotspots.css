@@ -287,14 +287,6 @@
   border-top: var(--border-width) solid var(--c-border);
 }
 
-/* "Sent N hotspots to the model": a quiet note above the new-folder button. */
-.hotspot-folders__notice {
-  margin: 0;
-  color: var(--c-text);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
 .hotspot-folders__add.btn {
   justify-content: flex-start;
   width: 100%;

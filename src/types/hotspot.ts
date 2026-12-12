@@ -68,7 +68,7 @@ export interface Hotspot {
   tags: Tag[];
   /** The summed weights of the tags. */
   score: number;
-  /** When it was marked reannotated, by hand or (in layers) once enough annotators agreed; cleared when that stops. */
+  /** When enough annotators agreed on it; cleared when that stops. */
   reannotated_at: string | null;
   /** Who set the latest importance/accuracy verdict. */
   assessed_by: string | null;
@@ -82,14 +82,7 @@ export interface Hotspot {
   /** The model's confidence averaged over its cells, 0..1: in the outlines, and in the cell types; null until known. */
   model_outline_confidence?: number | null;
   model_class_confidence?: number | null;
-  /** Its folder was sent to the model again for that confidence, and the answer has not come yet. */
-  confidence_pending?: boolean;
   created_at: string;
-}
-
-/** How many of a folder's hotspots went back to the model for its confidence. */
-export interface ConfidenceRescore {
-  queued: number;
 }
 
 /** Which hotspots the catalog lists, and in what order. */
@@ -134,7 +127,6 @@ export interface HotspotBatch {
 export interface HotspotUpdate {
   name?: string;
   folder_id?: string;
-  reannotated?: boolean;
 }
 
 /** Slide squares whose image stats to compute before they are cut out. */

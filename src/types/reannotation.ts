@@ -6,8 +6,6 @@ export type AgreementMetric = 'kappa' | 'ac1' | 'iou';
 
 /** Where a hotspot's reannotation stands, as everyone sees it (listed with every hotspot). */
 export interface ReannotationSummary {
-  /** false: annotated in the old shared way and marked reannotated by hand. */
-  layered: boolean;
   /** The viewer's own status; null until they start. */
   my_status: ReannotationStatus | null;
   started_count: number;
@@ -40,8 +38,7 @@ export interface AnnotatorFigures {
   full_name: string | null;
   /** The group's figures without this annotator. */
   kappa_without: number;
-  /** Null for agreements worked out before AC1 was added. */
-  ac1_without: number | null;
+  ac1_without: number;
   iou_without: number;
   /** Their mean Jaccard index (IoU) with the others. */
   iou_with_rest: number;

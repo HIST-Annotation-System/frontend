@@ -3,7 +3,6 @@ import type { ReannotationSummary } from '../../../types/reannotation';
 import { gateLabel, gatingValue, progressLabel } from './reannotation';
 
 const summary = (changes: Partial<ReannotationSummary> = {}): ReannotationSummary => ({
-  layered: true,
   my_status: null,
   started_count: 0,
   confirmed_count: 0,
@@ -16,7 +15,7 @@ const summary = (changes: Partial<ReannotationSummary> = {}): ReannotationSummar
 });
 
 describe('reannotation labels', () => {
-  it('counts the confirmations of a hotspot in layers', () => {
+  it('counts the confirmations of a hotspot', () => {
     expect(progressLabel({ reannotation: summary(), reannotated_at: null })).toBe('Nie rozpoczęto');
     expect(progressLabel({ reannotation: summary({ started_count: 2 }), reannotated_at: null })).toBe(
       'Zatwierdziło 0 z 3',
@@ -25,10 +24,6 @@ describe('reannotation labels', () => {
       'Zatwierdziło 2 z 3',
     );
     expect(progressLabel({ reannotation: summary({ confirmed_count: 3 }), reannotated_at: '2026-11-12' })).toBe('Poprawione');
-  });
-
-  it('has no progress for a hotspot marked reannotated by hand', () => {
-    expect(progressLabel({ reannotation: summary({ layered: false }), reannotated_at: null })).toBeNull();
   });
 
   it('shows the gating figure against the threshold once there is one', () => {
