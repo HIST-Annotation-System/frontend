@@ -1,4 +1,4 @@
-import { boundsFromPoints, ShapeType } from '@annotorious/react';
+import { boundsFromPoints, ShapeType } from '@annotorious/annotorious';
 import type { Position } from '../../../types/geometry';
 import { toPolylinePoint, type Polyline } from '../utils/annotationAdapter';
 import { flattenCurve, smoothClosedCurve } from '../utils/curve';
@@ -25,7 +25,6 @@ const toSmoothCurve = (shape: Polyline): Polyline => {
   };
 };
 
-/** Curve tool: the plugin's path tool whose finished path becomes a smooth Bézier curve through its points. */
 export const createSmoothPathTool = (PathTool: ToolConstructor): ToolConstructor =>
   class SmoothPathTool implements ToolInstance {
     private readonly tool: ToolInstance;
@@ -47,3 +46,4 @@ export const createSmoothPathTool = (PathTool: ToolConstructor): ToolConstructor
       this.tool.$destroy();
     }
   };
+
