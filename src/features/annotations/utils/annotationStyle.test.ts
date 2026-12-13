@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-// (@annotorious/react loads OpenSeadragon, which needs a DOM at import time.)
 import type { AnnotationState, DrawingStyle, ImageAnnotation } from '@annotorious/react';
 import { describe, expect, it } from 'vitest';
 import { createAnnotationStyle, type StyleAdjustment } from './annotationStyle';

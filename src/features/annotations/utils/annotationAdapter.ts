@@ -6,7 +6,7 @@ import {
   type Polygon,
   type Rectangle,
   type Shape,
-} from '@annotorious/react';
+} from '@annotorious/annotorious';
 import type { Annotation, AnnotationDraft, AnnotationKind, CurvePoint } from '../../../types/annotation';
 import type { Offset, Position } from '../../../types/geometry';
 import { imageToSlidePosition, slideToImagePosition } from '../../../utils/coordinates';
@@ -73,34 +73,34 @@ const shapeVertices = (shape: Shape): Position[] => {
 const mapCurvePoint = (point: CurvePoint, map: (position: Position) => Position): CurvePoint =>
   point.type === 'curve'
     ? {
-        type: 'curve',
-        point: map(point.point),
-        in_handle: point.in_handle ? map(point.in_handle) : null,
-        out_handle: point.out_handle ? map(point.out_handle) : null,
-        locked: Boolean(point.locked),
-      }
+      type: 'curve',
+      point: map(point.point),
+      in_handle: point.in_handle ? map(point.in_handle) : null,
+      out_handle: point.out_handle ? map(point.out_handle) : null,
+      locked: Boolean(point.locked),
+    }
     : { type: 'corner', point: map(point.point) };
 
 export const toPolylinePoint = (point: CurvePoint): PolylinePoint =>
   point.type === 'curve'
     ? {
-        type: 'CURVE',
-        point: point.point,
-        ...(point.in_handle ? { inHandle: point.in_handle } : {}),
-        ...(point.out_handle ? { outHandle: point.out_handle } : {}),
-        locked: Boolean(point.locked),
-      }
+      type: 'CURVE',
+      point: point.point,
+      ...(point.in_handle ? { inHandle: point.in_handle } : {}),
+      ...(point.out_handle ? { outHandle: point.out_handle } : {}),
+      locked: Boolean(point.locked),
+    }
     : { type: 'CORNER', point: point.point };
 
 const fromPolylinePoint = (point: PolylinePoint): CurvePoint =>
   point.type === 'CURVE'
     ? {
-        type: 'curve',
-        point: [point.point[0], point.point[1]],
-        in_handle: point.inHandle ? [point.inHandle[0], point.inHandle[1]] : null,
-        out_handle: point.outHandle ? [point.outHandle[0], point.outHandle[1]] : null,
-        locked: Boolean(point.locked),
-      }
+      type: 'curve',
+      point: [point.point[0], point.point[1]],
+      in_handle: point.inHandle ? [point.inHandle[0], point.inHandle[1]] : null,
+      out_handle: point.outHandle ? [point.outHandle[0], point.outHandle[1]] : null,
+      locked: Boolean(point.locked),
+    }
     : { type: 'corner', point: [point.point[0], point.point[1]] };
 
 /** The stored curve, unless the polygon was changed without it (e.g. by an older client). */
