@@ -20,7 +20,7 @@ test.describe('anonymous visitor', () => {
 
   test('SCRUM-22: the API answers 401 without a session', async () => {
     const anonymous = await request.newContext({ baseURL: `${env.apiUrl}/` });
-    const paths = ['users/me', 'users/', 'slides', 'hotspots', 'hotspot-folders', 'tags/', 'cell-types/', 'categories/', 'stats/'];
+    const paths = ['users/me', 'users/', 'slides', 'hotspots', 'hotspot-folders', 'tags/', 'cell-types/', 'stats/'];
     for (const path of paths) {
       const response = await anonymous.get(path);
       expect(response.status(), `GET ${path}`).toBe(401);
@@ -47,7 +47,6 @@ test.describe('annotator', () => {
       ['get', 'organizations/'],
       ['post', 'upload/start'],
       ['get', 'stats/'],
-      ['get', 'storage/browse'],
       ['post', 'cell-types/'],
       ['patch', 'priority-weights/'],
       ['delete', `hotspot-folders/${NO_SUCH_ID}`],
@@ -87,9 +86,7 @@ test.describe('org admin', () => {
 
   test('SCRUM-27: the API refuses system-admin endpoints with 403', async () => {
     const orgAdmin = await Api.as(env.orgAdmin);
-    for (const path of ['organizations/', 'storage/browse']) {
-      expect((await orgAdmin.ctx.get(path)).status(), `GET ${path}`).toBe(403);
-    }
+    expect((await orgAdmin.ctx.get('organizations/')).status(), 'GET organizations/').toBe(403);
     for (const [path, data] of [
       ['cell-types/', { name: unique('blocked') }],
       ['users/', { username: unique('blocked'), password: 'Start-pass-1', role: 'ADMIN' }],

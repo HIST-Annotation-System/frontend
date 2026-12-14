@@ -64,11 +64,6 @@ export function priorityLevel(tag: Tag, allTags: Tag[]): PriorityLevel {
 /** An accuracy value that marks the annotation as wrong (it weighs something; "correct" weighs nothing). */
 export const isWrongAccuracy = (tag: Tag): boolean => tag.weight > 0;
 
-/** Custom tags get one of these pill colours, always the same for a tag. */
-export const TAG_COLOR_COUNT = 8;
-
-export const tagColorIndex = (tag: Pick<Tag, 'id'>): number => tag.id % TAG_COLOR_COUNT;
-
 /** The API's weight errors (backend services/tags.py) arrive in English; everything else as it comes. */
 export function tagErrorMessage(error: unknown, fallback: string): string {
   const message = getErrorMessage(error, fallback);

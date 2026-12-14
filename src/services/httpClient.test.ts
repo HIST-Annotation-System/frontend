@@ -173,8 +173,8 @@ describe('session refresh', () => {
 });
 
 describe('apiUrl', () => {
-  it('builds absolute URLs with encoded query parameters', () => {
-    expect(apiUrl('/slides/1/tile')).toMatch(/^https?:\/\/.+\/slides\/1\/tile$/);
+  it('builds same-origin URLs with encoded query parameters', () => {
+    expect(apiUrl('/slides/1/tile')).toBe('/api/v1/slides/1/tile');
     expect(apiUrl('/x', { level: 3, name: 'a b&c' })).toMatch(/\/x\?level=3&name=a\+b%26c$/);
   });
 });

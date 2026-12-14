@@ -1,7 +1,8 @@
 import axios, { isAxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 import type { ApiErrorBody } from '../types/api';
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1';
+// Same origin: CloudFront routes /api/* to the backend in production, the Vite proxy in development.
+const API_URL = '/api/v1';
 
 type QueryParams = Record<string, string | number>;
 
@@ -129,7 +130,7 @@ httpClient.interceptors.response.use(
   },
 );
 
-/** Absolute URL of an API resource that the browser loads directly (tiles, images). */
+/** URL of an API resource that the browser loads directly (tiles, images). */
 export const apiUrl = (path: string, params?: QueryParams): string => {
   const query = params
     ? `?${new URLSearchParams(Object.entries(params).map(([key, value]) => [key, String(value)]))}`

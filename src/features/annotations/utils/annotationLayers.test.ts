@@ -20,9 +20,16 @@ const annotation = (id: string, extra: Partial<Annotation> = {}): Annotation => 
   id,
   kind: 'cell',
   source: 'human',
+  cell_type_id: 1,
   class_id: '1',
   geometry: { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]] },
+  curve: null,
+  created_by_name: null,
   created_at: '2026-01-01T00:00:00Z',
+  inside_excluded: false,
+  origin_id: null,
+  untouched: false,
+  absorbed_ids: [],
   ...extra,
 });
 

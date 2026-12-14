@@ -27,7 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw err;
       }
     },
-    retry: false, // Don't retry on 401
+    retry: false,
     staleTime: Infinity, // Keep user data fresh until explicitly invalidated
   });
 

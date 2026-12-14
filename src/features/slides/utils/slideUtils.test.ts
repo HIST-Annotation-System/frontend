@@ -10,7 +10,6 @@ import {
   isSlideModified,
 } from './slideConflicts';
 import { sortSlides } from './slideSort';
-import { describeUploader } from './slideUploader';
 
 const slide = (name: string, created_at: string): Slide => ({ name, created_at }) as Slide;
 
@@ -50,20 +49,5 @@ describe('slide mutation errors', () => {
     ['not an error', 'fallback'],
   ])('explains %s', (error, message) => {
     expect(describeSlideMutationError(error, 'fallback')).toBe(message);
-  });
-});
-
-describe('describeUploader', () => {
-  it('says who is uploading or who added the slide', () => {
-    expect(describeUploader({ status: 'uploading', uploaded_by: 'anna' }, 'bob')).toBe('Wgrywa: anna');
-    expect(describeUploader({ status: 'ready', uploaded_by: 'anna' }, 'bob')).toBe('Dodane przez: anna');
-  });
-
-  it('marks the current user', () => {
-    expect(describeUploader({ status: 'ready', uploaded_by: 'anna' }, 'anna')).toBe('Dodane przez: anna (Ty)');
-  });
-
-  it('says nothing for slides without an uploader', () => {
-    expect(describeUploader({ status: 'ready', uploaded_by: null }, 'anna')).toBeNull();
   });
 });

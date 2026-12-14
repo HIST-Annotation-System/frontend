@@ -1,4 +1,5 @@
 import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { formatCount } from '../../../utils/format';
 import './Charts.css';
 
 /** A series slot from Charts.css (`--viz-series-N`): identity follows the measure, never its rank. */
@@ -10,8 +11,6 @@ export interface Segment {
   value: number;
   color: SeriesColor;
 }
-
-const formatCount = (value: number): string => value.toLocaleString('pl-PL');
 
 const formatShare = (value: number, total: number): string =>
   total > 0 ? `${Math.round((value / total) * 100)}%` : '0%';

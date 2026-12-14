@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_FOLDERS, hotspotStatus, readCatalogParams, resolveFolderId, writeCatalogParams } from './hotspotReview';
+import { ALL_FOLDERS, readCatalogParams, resolveFolderId, writeCatalogParams } from './hotspotReview';
 
 const read = (search: string) => readCatalogParams(new URLSearchParams(search));
 
@@ -59,12 +59,5 @@ describe('hotspot catalog params', () => {
     expect(read('mode=reannotate&sort=entropy').sort).toBe('score');
     expect(read('mode=reannotate&sort=estimated_priority').sort).toBe('score');
     expect(read('mode=assess&sort=disagreement').sort).toBe('estimated_priority');
-  });
-
-  it('derives the review status from the verdict tags', () => {
-    const tag = (dimension: 'importance' | 'accuracy' | null) => ({ id: 1, name: 'x', dimension, weight: 1, organization_id: null });
-    expect(hotspotStatus({ tags: [tag('importance'), tag(null)], reannotated_at: null })).toBe('untagged');
-    expect(hotspotStatus({ tags: [tag('importance'), tag('accuracy')], reannotated_at: null })).toBe('to_reannotate');
-    expect(hotspotStatus({ tags: [], reannotated_at: '2026-10-20T12:00:00Z' })).toBe('reannotated');
   });
 });

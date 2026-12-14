@@ -216,8 +216,8 @@ export default function ProfilePage() {
 
   if (!user) return null;
 
-  const firstName = user.profile?.first_name ?? '';
-  const lastName = user.profile?.last_name ?? '';
+  const firstName = user.profile.first_name;
+  const lastName = user.profile.last_name;
   const fullName = `${firstName} ${lastName}`.trim();
   const initials = (
     `${firstName.trim().charAt(0)}${lastName.trim().charAt(0)}` || user.username.slice(0, 2)
