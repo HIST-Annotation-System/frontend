@@ -57,7 +57,7 @@ for (const [command, args] of [
 
 const server = spawn(
   exe('uvicorn'),
-  ['app.main:app', '--host', '127.0.0.1', '--port', apiUrl.port, '--no-access-log'],
+  ['--factory', 'app.main:create_app', '--host', '127.0.0.1', '--port', apiUrl.port, '--no-access-log'],
   { cwd: backend, env: backendEnv, stdio: 'inherit' },
 );
 server.on('exit', (code) => process.exit(code ?? 0));
