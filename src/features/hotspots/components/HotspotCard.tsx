@@ -74,14 +74,10 @@ export default function HotspotCard({
           {reannotating ? 'Reannotuj' : 'Oceń'}
         </Link>
         {/* On the thumbnail, so it never competes with the tags for room. */}
-        {hotspot.reannotation.layered ? (
-          mode !== 'assess' && (
-            <span className="hotspot-card__corrected">
-              <ReannotationBadge hotspot={hotspot} />
-            </span>
-          )
-        ) : (
-          hotspot.reannotated_at && <span className="hotspot-card__corrected">Poprawione</span>
+        {mode !== 'assess' && (
+          <span className="hotspot-card__corrected">
+            <ReannotationBadge hotspot={hotspot} />
+          </span>
         )}
       </div>
       <div className="hotspot-card__title">

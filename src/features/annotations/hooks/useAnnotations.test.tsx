@@ -18,8 +18,21 @@ vi.mock('../../../services/annotationsApi', async (original) => ({
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const owner: AnnotationOwner = { type: 'hotspots', id: 'h1' };
-const cell = (id: string, classId = 'a'): Annotation =>
-  ({ id, kind: 'cell', class_id: classId, geometry: { type: 'Polygon', coordinates: [] } }) as unknown as Annotation;
+const cell = (id: string, classId = 'a'): Annotation => ({
+  id,
+  kind: 'cell',
+  source: 'human',
+  cell_type_id: null,
+  class_id: classId,
+  geometry: { type: 'Polygon', coordinates: [] },
+  curve: null,
+  created_by_name: null,
+  created_at: '2026-01-01T00:00:00Z',
+  inside_excluded: false,
+  origin_id: null,
+  untouched: false,
+  absorbed_ids: [],
+});
 
 /** A request the test finishes by hand, to hold it open while the next edit is made. */
 function pending<T>() {

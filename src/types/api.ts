@@ -1,9 +1,8 @@
-/** FastAPI request-validation issue. */
-export interface ValidationIssue {
-  loc: (string | number)[];
-  msg: string;
-  type: string;
-}
+import type { components } from './api.gen';
+
+type Schemas = components['schemas'];
+
+export type ValidationIssue = Schemas['ValidationError'];
 
 /** Error body returned by the backend: `{ detail }` for application errors, `{ detail: [...] }` for validation. */
 export interface ApiErrorBody {

@@ -1,5 +1,5 @@
 import { CircleHelp } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import Button from '../../../components/ui/Button';
 import Modal from '../../../components/ui/Modal';
 import { ACCEPTED_UPLOAD_EXTENSIONS } from '../slideFileRules';
@@ -8,7 +8,6 @@ import './WsiUploader.css';
 
 interface WsiUploaderProps {
   onFiles: (files: Iterable<File>) => number;
-  organizationPicker?: ReactNode;
   /** Filled with a function that opens the file picker, for other buttons on the page (the empty library's). */
   pickerRef?: RefObject<(() => void) | null>;
   /** Replaces opening the file picker straight away (the system admin first says where the slides go). */
@@ -16,7 +15,7 @@ interface WsiUploaderProps {
 }
 
 /** Header button for adding slides; the library page shows the queue and accepts dropped files itself. */
-export default function WsiUploader({ onFiles, organizationPicker, pickerRef, onUploadClick }: WsiUploaderProps) {
+export default function WsiUploader({ onFiles, pickerRef, onUploadClick }: WsiUploaderProps) {
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const [queueNotice, setQueueNotice] = useState<string | null>(null);
@@ -32,7 +31,6 @@ export default function WsiUploader({ onFiles, organizationPicker, pickerRef, on
   return (
     <div className="wsi-uploader">
       <div className="wsi-uploader__buttons">
-        {organizationPicker}
         <Button
           icon={<CircleHelp size={16} aria-hidden="true" />}
           variant="ghost"

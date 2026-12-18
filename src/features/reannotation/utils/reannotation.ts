@@ -18,14 +18,6 @@ export const CHANGE_LABELS: Record<ChangeKind, string> = {
   added: 'dodane',
 };
 
-/** Outline colours of the cells the trace of one annotator singles out; unchanged ones keep their own. */
-export const CHANGE_COLORS: Partial<Record<ChangeKind, string>> = {
-  reshaped: '#d97706',
-  relabeled: '#2563eb',
-  added: '#16a34a',
-  removed: '#dc2626',
-};
-
 /** "2 z 3" while more have to confirm, "4 (min. 3)" once enough have. */
 export const confirmedLabel = (count: number): string =>
   count >= MIN_CONFIRMED ? `${count} (min. ${MIN_CONFIRMED})` : `${count} z ${MIN_CONFIRMED}`;
@@ -43,10 +35,9 @@ export function gateLabel(summary: ReannotationSummary): string | null {
   return `${METRIC_LABELS[summary.metric]} ${formatFigure(value)} / ${formatFigure(summary.threshold)}`;
 }
 
-/** Where a hotspot's reannotation stands, in words; null for one marked by hand (it has no progress). */
-export function progressLabel(hotspot: Pick<Hotspot, 'reannotation' | 'reannotated_at'>): string | null {
+/** Where a hotspot's reannotation stands, in words. */
+export function progressLabel(hotspot: Pick<Hotspot, 'reannotation' | 'reannotated_at'>): string {
   const { reannotation: summary } = hotspot;
-  if (!summary.layered) return null;
   if (hotspot.reannotated_at !== null) return 'Poprawione';
   if (summary.started_count === 0) return 'Nie rozpoczęto';
   return `Zatwierdziło ${confirmedLabel(summary.confirmed_count)}`;

@@ -25,12 +25,10 @@ const excludedStyle = (state?: AnnotationState): DrawingStyle => ({
   strokeWidth: state?.selected ? 4 : 2.5,
 });
 
-/** How a shape differs from its class's look: how opaque its layer is, and a colour that singles it out. */
+/** How a shape differs from its class's look: how opaque its layer is. */
 export interface StyleAdjustment {
   /** 0 to 1, of the layer the shape is in. */
   opacity?: number;
-  /** Replaces the outline (and fill) colour. */
-  color?: string;
 }
 
 /**
@@ -58,13 +56,12 @@ export const createAnnotationStyle =
       return faded(excludedStyle(state));
     }
     const value = classId ? colorsByClassId.get(classId) : pendingColor;
-    const own = adjustment?.color ?? value;
-    const color = own && isHexColor(own) ? own : FALLBACK_ANNOTATION_COLOR;
+    const color = value && isHexColor(value) ? value : FALLBACK_ANNOTATION_COLOR;
     return faded({
       fill: color,
       fillOpacity: state?.selected ? 0.4 : isSeeThrough(state) ? HOVERED_FILL_OPACITY : 0.25,
       stroke: color,
       strokeOpacity: isSeeThrough(state) ? HOVERED_STROKE_OPACITY : 1,
-      strokeWidth: adjustment?.color ? Math.max(strokeWidthFor(state), 3) : strokeWidthFor(state),
+      strokeWidth: strokeWidthFor(state),
     });
   };

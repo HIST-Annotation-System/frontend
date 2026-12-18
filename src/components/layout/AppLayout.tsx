@@ -1,5 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { ChevronDown, LayoutGrid, LogOut, Microscope, Moon, ShieldCheck, Sun, User } from 'lucide-react';
+import { flushSync } from 'react-dom';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../../context/useAuth';
 import { useTheme } from '../../context/useTheme';
@@ -26,9 +27,9 @@ export default function AppLayout() {
   useDismiss(isUserMenuOpen, menuRoot, () => setIsUserMenuOpen(false));
 
   const openMenu = () => {
-    setIsUserMenuOpen(true);
-    // The dropdown renders on the next frame: focus its first item then.
-    requestAnimationFrame(() => menuRoot.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus());
+    // Rendered at once, so its first item can take the focus.
+    flushSync(() => setIsUserMenuOpen(true));
+    menuRoot.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
   };
 
   const onMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -51,7 +52,7 @@ export default function AppLayout() {
   };
 
   const displayName =
-    user && (user.profile?.first_name || user.profile?.last_name)
+    user && (user.profile.first_name || user.profile.last_name)
       ? `${user.profile.first_name} ${user.profile.last_name}`
       : user?.username;
 

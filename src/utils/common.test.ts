@@ -1,10 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AccountResponse, Role } from '../types/user';
 import { UploadCancelledError, getErrorMessage } from './errors';
-import { formatRelativeDate } from './format';
+import { formatCount, formatRelativeDate } from './format';
 import { ALL_ROLES, ORGANIZATION_ROLES, ROLE_LABELS, canChangeTag, canUpload, isManager, isSystemAdmin } from './roles';
 
-const user = (role: Role): AccountResponse => ({ id: 1, username: 'u', role, is_first_login: false });
+const user = (role: Role): AccountResponse => ({
+  id: 1,
+  username: 'u',
+  role,
+  is_first_login: false,
+  organization: null,
+  profile: { id: 1, first_name: 'A', last_name: 'B', can_upload: false },
+});
 
 describe('roles', () => {
   it.each([
@@ -23,10 +30,9 @@ describe('roles', () => {
   });
 
   it('lets managers upload, and annotators only with the upload permission', () => {
-    const profile = (can_upload: boolean) => ({ id: 1, first_name: 'A', last_name: 'B', can_upload, categories: [] });
+    const profile = (can_upload: boolean) => ({ id: 1, first_name: 'A', last_name: 'B', can_upload });
     expect(canUpload(user('ADMIN'))).toBe(true);
     expect(canUpload({ ...user('ORG_ADMIN'), profile: profile(false) })).toBe(true);
-    expect(canUpload(user('ANNOTATOR'))).toBe(false);
     expect(canUpload({ ...user('ANNOTATOR'), profile: profile(false) })).toBe(false);
     expect(canUpload({ ...user('ANNOTATOR'), profile: profile(true) })).toBe(true);
   });
@@ -91,5 +97,13 @@ describe('formatRelativeDate', () => {
 
   it('shows the date after a week', () => {
     expect(formatRelativeDate(ago(8 * 86400))).toMatch(/2026/);
+  });
+});
+
+describe('formatCount', () => {
+  it('formats counts the Polish way', () => {
+    expect([0, 12, 1234, 12345, 1234567, 2.5].map(formatCount)).toEqual(
+      [0, 12, 1234, 12345, 1234567, 2.5].map((value) => value.toLocaleString('pl-PL')),
+    );
   });
 });

@@ -57,7 +57,7 @@ export default function FirstLoginPage() {
       });
       // React state update in AuthContext will automatically trigger RequireFirstLogin to redirect
     } catch {
-      // Error handled by context mostly
+      // Error is handled by context
     } finally {
       setLoading(false);
     }

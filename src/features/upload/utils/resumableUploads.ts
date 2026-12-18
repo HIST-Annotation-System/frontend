@@ -32,7 +32,16 @@ const isResumableUpload = (value: unknown): value is ResumableUpload => {
 };
 
 // Storage can be unavailable (private mode, blocked site data): resuming is then simply not offered.
-export const loadResumableUploads = (storage: Storage | undefined = globalThis.localStorage): ResumableUpload[] => {
+// With site data blocked, merely reading `localStorage` throws.
+const browserStorage = (): Storage | undefined => {
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return undefined;
+  }
+};
+
+export const loadResumableUploads = (storage: Storage | undefined = browserStorage()): ResumableUpload[] => {
   try {
     const parsed: unknown = JSON.parse(storage?.getItem(STORAGE_KEY) ?? '[]');
     return Array.isArray(parsed) ? parsed.filter(isResumableUpload) : [];
@@ -50,10 +59,10 @@ const save = (uploads: ResumableUpload[], storage: Storage | undefined) => {
   }
 };
 
-export const rememberUpload = (upload: ResumableUpload, storage: Storage | undefined = globalThis.localStorage) =>
+export const rememberUpload = (upload: ResumableUpload, storage: Storage | undefined = browserStorage()) =>
   save([...loadResumableUploads(storage).filter((item) => item.slideId !== upload.slideId), upload], storage);
 
-export const forgetUpload = (slideId: string, storage: Storage | undefined = globalThis.localStorage) =>
+export const forgetUpload = (slideId: string, storage: Storage | undefined = browserStorage()) =>
   save(
     loadResumableUploads(storage).filter((item) => item.slideId !== slideId),
     storage,
@@ -96,7 +105,7 @@ export const claimUpload = (slideId: string, locks: UploadLocks | null = browser
 
 /** Uploads remembered in this browser that no tab is running any more. */
 export const findAbandonedUploads = async (
-  storage: Storage | undefined = globalThis.localStorage,
+  storage: Storage | undefined = browserStorage(),
   locks: UploadLocks | null = browserLocks(),
 ): Promise<ResumableUpload[]> => {
   const uploads = loadResumableUploads(storage);

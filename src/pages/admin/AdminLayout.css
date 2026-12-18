@@ -169,16 +169,6 @@
   box-shadow: none;
 }
 
-/* "Add" form above a table: labelled fields with the button on their baseline. */
-.admin-add {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-2);
-  padding: var(--space-4);
-}
-
 .admin-field {
   display: flex;
   flex-direction: column;
@@ -191,19 +181,6 @@
   font-size: 12px;
   font-weight: 500;
   line-height: 16px;
-}
-
-.admin-add .admin-input {
-  width: 280px;
-}
-
-.admin-add .admin-input--weight {
-  width: 80px;
-}
-
-.admin-add .btn {
-  height: var(--control-md);
-  padding: 0 var(--space-4);
 }
 
 .admin-input {

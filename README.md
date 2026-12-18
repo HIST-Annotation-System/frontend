@@ -45,6 +45,11 @@ Log in with the backend's `ADMIN_USERNAME` / `ADMIN_PASSWORD` (`admin` / `admin1
 | `npm run typecheck` | `tsc` over the app, the Vite config and the E2E suite |
 | `npm test` | Unit tests ([Vitest](https://vitest.dev/)), next to the code as `*.test.ts` |
 | `npm run e2e:db`, `npm run e2e` | End-to-end tests ([Playwright](https://playwright.dev/)) against a throwaway stack; see [`e2e/README.md`](e2e/README.md) |
+| `npm run api:types` | Regenerates `src/types/api.gen.ts` from the running local API's OpenAPI schema (run it after the backend's schemas change, and commit the result) |
+
+The API's request and response types come from `src/types/api.gen.ts`; `src/types/*.ts` give them the app's names and
+narrow the few the schema can't express (maps keyed by a known set of names). The generator runs on TypeScript 5
+through `npx`, as it does not support TypeScript 7 yet.
 
 CI (`.github/workflows/ci.yml`) runs `lint`, `typecheck`, `test` and a build on every pull request and every push to
 `dev`; run them before pushing. Pull requests into `main` also run `release.yml`: the E2E suite (`e2e.yml`, against
@@ -97,10 +102,10 @@ Vite reads `VITE_*` variables at build time from `.env.local` (gitignored) or th
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `VITE_API_URL` | `http://localhost:8000/api/v1` | The API; production builds use `/api/v1` (same origin) |
 | `VITE_UPLOAD_CONCURRENCY` | `4` | Parts of a slide uploaded in parallel (1-8) |
 
-The local API allows the origin `http://localhost:5173` (the backend's `BACKEND_CORS_ORIGINS`).
+The app calls the API on its own origin (`/api/v1`). The dev server proxies `/api` to `http://localhost:8000`, or to
+`API_PROXY_TARGET` if set; in production CloudFront routes it.
 
 ## Features
 
@@ -117,8 +122,8 @@ The local API allows the origin `http://localhost:5173` (the backend's `BACKEND_
 
 ## Deployment
 
-Every push to `main` deploys (`.github/workflows/deploy.yml`, after the same checks as CI): the app is built with
-`VITE_API_URL=/api/v1` and copied to an S3 bucket behind CloudFront, which serves it and routes `/api/*` to the
+Every push to `main` deploys (`.github/workflows/deploy.yml`, after the same checks as CI): the app is built and
+copied to an S3 bucket behind CloudFront, which serves it and routes `/api/*` to the
 backend, so the page and the API share one origin and need no CORS. Hashed files under `assets/` are cached forever,
 `index.html` never. The workflow reads `AWS_ROLE_ARN`, `FRONTEND_BUCKET` and `DISTRIBUTION_ID` from the repository's
 variables and gets temporary AWS credentials through GitHub OIDC. The AWS resources are Terraform in the backend
